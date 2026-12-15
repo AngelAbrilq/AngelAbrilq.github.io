@@ -1,0 +1,208 @@
+/* ==========================================================================
+   Fusión v3: lo que se suma al v2 sin quitarle nada.
+   1) Carnet colgante con foto en "Sobre mí"
+   2) Equipo de cursores persistente (punto de espera, paleta negro + azul)
+   3) Entrada más lenta y pulida
+   ========================================================================== */
+
+/* ---------- 1. Carnet ---------- */
+.portrait.carnet-fig{max-width:420px;--azul:#467aff;--curva:cubic-bezier(.22,1,.36,1)}
+.carnet-escena{position:relative;height:640px;touch-action:pan-y;perspective:1200px}
+.carnet-escena:not(.listo) :is(.carnet,.cinta){opacity:0}
+.cinta{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.cinta-fondo{fill:none;stroke:#2f5bea;stroke-width:30;stroke-linejoin:round;stroke-linecap:round}
+.cinta-borde{fill:none;stroke:#ffffff1f;stroke-width:30;stroke-linejoin:round;stroke-linecap:round}
+.cinta-texto{fill:#fff;font:400 12px Mono,monospace;letter-spacing:3px;dominant-baseline:central}
+.carnet{position:absolute;left:0;top:0;width:310px;height:460px;transform-origin:50% 0;touch-action:none;cursor:grab;border:0;padding:0;background:none;color:inherit;font:inherit;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;perspective:1100px}
+.carnet:active{cursor:grabbing}
+.carnet:focus-visible{outline:none}
+.carnet:focus-visible .cara{outline:2px solid var(--azul);outline-offset:4px}
+.carnet-giro.atras .frente,.carnet-giro:not(.atras) .reverso{visibility:hidden}
+.carnet-giro{position:absolute;inset:0;display:block;transform-style:preserve-3d;transform:rotateY(calc(var(--giro,0deg) + var(--ty,0deg))) rotateX(calc(var(--inclinar,0deg) + var(--tx,0deg))) scale(var(--escala,1))}
+.carnet-onda{position:absolute;inset:0;border-radius:20px;pointer-events:none;border:2px solid var(--azul);opacity:0}
+.carnet.volteando .carnet-onda{animation:cOnda .8s var(--curva)}
+@keyframes cOnda{0%{opacity:.9;transform:scale(1);box-shadow:0 0 40px 6px #467aff8c}100%{opacity:0;transform:scale(1.4);box-shadow:0 0 0 0 #467aff00}}
+.cara{position:absolute;inset:0;border-radius:18px;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;display:flex;flex-direction:column;text-align:left;box-shadow:0 40px 70px -25px #000e,0 0 0 1px #ffffff14 inset}
+.frente{background:radial-gradient(120% 80% at 100% 0%,#467aff55,transparent 60%),linear-gradient(160deg,#141822,#07080b 70%);color:#f6f7fa;padding:2.9rem 1.4rem 1.3rem}
+.reverso{transform:rotateY(180deg);background:linear-gradient(160deg,#3365f5,#13286e 85%);color:#fff;padding:2.6rem 1.25rem 1.2rem}
+.carnet-ranura{position:absolute;top:14px;left:50%;width:70px;height:12px;transform:translateX(-50%);border-radius:6px;background:#050608;box-shadow:inset 0 0 0 2px #ffffff2e}
+.carnet-foto{display:block;width:100%;height:240px;border-radius:12px;margin-bottom:1rem;position:relative;overflow:hidden;background:#0d0f14;box-shadow:0 0 0 1px #ffffff1a inset}
+.carnet-foto img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block;pointer-events:none;transition:filter .5s var(--curva),transform 1.2s var(--curva)}
+/* Gris solo al pasar el mouse */
+.carnet:hover .carnet-foto img{filter:grayscale(1) contrast(1.1)}
+.escaner{position:absolute;left:0;right:0;top:0;height:30%;pointer-events:none;opacity:0;background:linear-gradient(transparent,#467aff59 70%,#9cc0ff 98%,transparent);box-shadow:0 1px 12px #9cc0ffe6}
+.carnet-escena.imprimiendo .escaner{animation:escanear 1.3s cubic-bezier(.65,0,.35,1)}
+@keyframes escanear{0%{opacity:1;transform:translateY(-100%)}85%{opacity:1}100%{opacity:0;transform:translateY(340%)}}
+.holo{position:absolute;inset:0;pointer-events:none;mix-blend-mode:color-dodge;opacity:var(--holo,0);background:linear-gradient(115deg,transparent 18%,#60a5fa8c 32%,#818cf880 44%,#38bdf880 56%,#60a5fa66 66%,transparent 80%);background-size:260% 260%;background-position:var(--hx,50%) var(--hy,50%)}
+.carnet-nombre{font:700 2.6rem/.9 DM,Arial,sans-serif;letter-spacing:-.065em}
+.carnet-nombre em{color:var(--azul)}
+.carnet-rol{font-size:.92rem;color:#aab1c2;margin-top:.45rem}
+.carnet-pie{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end}
+.carnet-sena{font:400 10.5px Mono,monospace;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;padding:.3rem .6rem;border-radius:5px;background:#3365f5;color:#fff}
+.carnet-barras{width:70px;height:24px;background:repeating-linear-gradient(90deg,#e6e9f0 0 2px,transparent 2px 4px,#e6e9f0 4px 7px,transparent 7px 9px,#e6e9f0 9px 10px,transparent 10px 13px);opacity:.9}
+.reverso-foto{position:absolute;top:2.6rem;right:1.3rem;width:74px;height:74px;border-radius:50%;object-fit:cover;object-position:50% 20%;border:2px solid #fff;box-shadow:0 8px 20px -6px #00000080}
+.reverso-titulo{font:700 2.6rem/1 DM,Arial,sans-serif;letter-spacing:-.06em;margin-bottom:1rem}
+.reverso-lista{display:grid;gap:.5rem;font-size:.88rem;font-weight:700;max-width:70%}
+.reverso-lista span{display:flex;align-items:center;gap:.5rem}
+.reverso-lista span:before{content:"";flex:none;width:14px;height:14px;border-radius:4px;background:#ffffff33;box-shadow:inset 0 0 0 1.5px #fff}
+.reverso-codigo{margin-top:auto;align-self:flex-start;width:74px;height:74px;border-radius:8px;background:#fff;background-image:linear-gradient(90deg,#13286e 50%,transparent 50%),linear-gradient(#13286e 50%,transparent 50%);background-size:12px 12px,12px 12px;background-position:4px 4px,4px 4px;box-shadow:inset 0 0 0 4px #fff}
+.reverso-pie{font:400 10.5px Mono,monospace;letter-spacing:.06em;color:#c7d7ff;margin-top:.7rem}
+.brillo{position:absolute;inset:-40%;pointer-events:none;mix-blend-mode:screen;background:linear-gradient(105deg,transparent 40%,#ffffff38 48%,#ffffff0d 55%,transparent 62%);transform:translateX(var(--brillo,-60%))}
+.pista-carnet{display:flex;align-items:center;gap:10px;color:#cfd6e6;font-size:11px;margin:4px 0 0;justify-content:center}
+.pista-carnet i{width:7px;height:7px;border-radius:50%;background:#467aff;animation:latidoC 2s infinite}
+@keyframes latidoC{0%{box-shadow:0 0 0 0 #467aff99}70%{box-shadow:0 0 0 10px #467aff00}100%{box-shadow:0 0 0 0 #467aff00}}
+.carnet-fig figcaption{margin-top:18px}
+@media(max-width:880px){
+ .portrait.carnet-fig{justify-self:center;max-width:420px}
+ .carnet-escena{height:560px}
+ .carnet{width:260px;height:390px}
+ .carnet-foto{height:196px}
+ .reverso-foto{width:52px;height:52px}
+ .carnet-nombre,.reverso-titulo{font-size:2.15rem}
+ .frente,.reverso{padding-top:2.3rem}
+}
+
+/* ---------- 2. Equipo de cursores: punto de espera ---------- */
+.cursor .inicial{font-family:DM,Arial,sans-serif;font-weight:700;box-shadow:0 0 0 2px #050608}
+.cursor.aparcado svg{animation:aparcar .5s cubic-bezier(.34,1.56,.64,1)}
+.cursor.aparcado .etiqueta{opacity:0;transform:scale(.4)}
+.cursor.aparcado .inicial{opacity:1;transform:scale(1)}
+
+/* ---------- 3. Entrada (más lenta y con el equipo armando el logo) ---------- */
+#splash{animation:curtain 1s 3.35s cubic-bezier(.76,0,.24,1) forwards;background:radial-gradient(circle at 50% 46%,#13214a,#07090f 48%,#050608 75%)}
+#splash:after{animation:load 3.25s cubic-bezier(.65,0,.35,1) both}
+#splash:before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.5;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:64px 64px;background-position:center;mask-image:radial-gradient(circle at 50% 46%,#000,transparent 62%);animation:gridIn 1.4s ease both}
+@keyframes gridIn{from{opacity:0;transform:scale(1.06)}}
+.mark{animation:build 1.05s .8s cubic-bezier(.65,0,.35,1) both}
+.mark i{animation:pass 1.05s .85s cubic-bezier(.65,0,.35,1) both}
+.intro-centro{display:grid;justify-items:center;gap:26px;position:relative}
+.intro-rol{font:400 12px Mono,monospace;letter-spacing:.32em;text-transform:uppercase;color:#c9d4f2;opacity:0;clip-path:inset(0 100% 0 0)}
+.intro-rol.ver{animation:rolIn 1s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes rolIn{to{opacity:1;clip-path:inset(0 -2% 0 0);letter-spacing:.22em}}
+.intro-info{opacity:0;animation:infoIn .8s .25s ease forwards}
+@keyframes infoIn{to{opacity:1}}
+#introEstado{color:#8ea6e6;position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+#count{font-variant-numeric:tabular-nums}
+#splash .cursor{position:absolute;z-index:3;transition:none}
+#splash .marco{position:absolute;z-index:2;transition:opacity .35s}
+#splash .marco.fuera{opacity:0}
+.intro-velo{position:fixed;inset:0;z-index:59;background:#2f5bea;pointer-events:none;animation:velo 1s 3.5s cubic-bezier(.76,0,.24,1) forwards}
+@keyframes velo{from{clip-path:inset(0)}to{clip-path:inset(0 0 100% 0)}}
+/* Entrada del hero después del telón */
+.entering #art{animation:unveil 1.7s 3.75s cubic-bezier(.22,1,.36,1) both}
+.entering h1 b,.entering .copy>p,.entering .actions,.entering .dock{animation:rise 1.15s 3.95s cubic-bezier(.22,1,.36,1) both}
+.entering .copy .available{animation-delay:3.85s}
+.entering h1 span+span b{animation-delay:4.07s}
+.entering .copy .role{animation-delay:4.2s}
+.entering .copy .lead{animation-delay:4.3s}
+.entering .copy .actions,.entering .dock{animation-delay:4.42s}
+@media(max-width:680px){#introEstado{display:none}}
+/* El retrato del v2 estilizaba cualquier imagen dentro de .portrait; en el carnet se anula */
+.carnet-fig .carnet-foto img{width:100%;height:100%;aspect-ratio:auto;border-radius:0}
+.carnet-fig .reverso-foto{position:absolute;top:2.6rem;right:1.3rem;width:74px;height:74px;aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:50% 20%}
+@media(max-width:880px){.carnet-fig .reverso-foto{width:52px;height:52px}}
+/* Campo "Puesto" en el frente del carnet */
+.carnet-fig .carnet-foto{height:218px;margin-bottom:.85rem}
+.carnet-campo{display:grid;gap:3px;margin-top:.7rem;padding:.5rem .65rem;border-radius:8px;background:#ffffff0d;box-shadow:inset 0 0 0 1px #ffffff17}
+.carnet-campo small{font:400 9.5px Mono,monospace;letter-spacing:.14em;text-transform:uppercase;color:#8ea6e6}
+.carnet-campo b{font-size:.98rem;letter-spacing:-.02em;color:#fff}
+.carnet-pie{padding-top:.6rem}
+@media(max-width:880px){.carnet-fig .carnet-foto{height:168px}.carnet-campo{margin-top:.5rem;padding:.4rem .55rem}.carnet-campo b{font-size:.88rem}}
+
+/* ===== v3.1 ===== */
+/* Carnet más grande y cinta negra con borde blanco, más ancha */
+.portrait.carnet-fig{max-width:440px}
+.carnet-escena{height:720px}
+.carnet{width:340px;height:505px}
+.carnet-fig .carnet-foto{height:250px}
+.carnet-nombre{font-size:2.85rem}
+.cinta-fondo{stroke:#f3f4f7;stroke-width:42}
+.cinta-borde{stroke:#0b0c10;stroke-width:35}
+.cinta-texto{fill:#f3f4f7;font-size:13px;letter-spacing:4px}
+@media(max-width:880px){
+ .carnet-escena{height:620px}
+ .carnet{width:290px;height:440px}
+ .carnet-fig .carnet-foto{height:196px}
+ .carnet-nombre{font-size:2.35rem}
+}
+@media(max-width:380px){.carnet{width:262px;height:410px}.carnet-fig .carnet-foto{height:170px}}
+
+/* Equipo de cursores del portafolio anterior */
+.equipo-v3{z-index:16}
+.equipo-v3 .cursor{transition-property:transform,opacity;transition-timing-function:cubic-bezier(.45,.05,.2,1)}
+.cursores-globales.oculto .cursor,.cursores-globales.oculto .marco,.cursores-globales.oculto .guia{opacity:0!important}
+.marco.saliendo{opacity:0}
+.pieza-pendiente{opacity:.07!important;filter:blur(2px)}
+#inicio .pieza-pendiente{opacity:0!important;filter:none}
+.pieza-arrastrando{position:relative;z-index:20;outline:1.5px solid var(--c,#467aff);outline-offset:4px;box-shadow:0 30px 60px -20px #0000008c}
+.pieza-escribiendo{background:color-mix(in srgb,var(--c,#467aff) 22%,transparent);border-radius:4px}
+/* Después de la entrada solo se ve el ángel: los textos los escribe el equipo */
+.entering h1 b,.entering .copy>p,.entering .actions{animation:none!important}
+
+/* ===== v3.2 ===== */
+/* Entrada breve: logo + nombre que arma el equipo + apertura circular */
+#splash{animation:none;-webkit-mask:radial-gradient(circle at 50% 50%,transparent var(--hueco,0px),#000 calc(var(--hueco,0px) + 1px));mask:radial-gradient(circle at 50% 50%,transparent var(--hueco,0px),#000 calc(var(--hueco,0px) + 1px))}
+#splash:after{animation:load 2.35s cubic-bezier(.65,0,.35,1) both}
+.intro-velo{animation:none;background:#2f5bea;-webkit-mask:radial-gradient(circle at 50% 50%,transparent var(--hueco,0px),#000 calc(var(--hueco,0px) + 1px));mask:radial-gradient(circle at 50% 50%,transparent var(--hueco,0px),#000 calc(var(--hueco,0px) + 1px))}
+.mark{width:min(24vw,128px);animation:build .7s .47s cubic-bezier(.22,1,.36,1) both}
+.mark i{animation:pass .7s .5s cubic-bezier(.65,0,.35,1) both}
+.intro-centro{gap:18px}
+.intro-nombre{margin:6px 0 0;font:700 clamp(46px,7.4vw,104px)/.95 DM,Arial,sans-serif;letter-spacing:-.065em;color:#f6f7fa;display:flex;gap:.22em;opacity:0;white-space:nowrap}
+.intro-nombre.ver{opacity:1}
+.intro-nombre em{color:#467aff}
+.intro-nombre .n1 i{font-style:normal;display:inline-block;opacity:0;transform:translateY(.45em) rotateX(-80deg);transform-origin:50% 100%;transition:opacity .25s,transform .55s cubic-bezier(.34,1.56,.64,1)}
+.intro-nombre .n1 i.ver{opacity:1;transform:none}
+.intro-nombre .n2{display:inline-block;opacity:0;transition:opacity .2s}
+.intro-nombre .n2.ver{opacity:1}
+.intro-rol{display:flex;align-items:center;gap:10px;letter-spacing:.22em;clip-path:inset(0 100% 0 0)}
+.intro-rol b{width:8px;height:8px;border-radius:50%;background:#5cecac;box-shadow:0 0 14px #5cecac}
+.intro-rol.ver{animation:rolIn .7s cubic-bezier(.22,1,.36,1) forwards}
+#splash .marco.pulso i{animation:pulsoEsq .7s ease-in-out 2}
+@keyframes pulsoEsq{50%{transform:translate(-50%,-50%) scale(1.8)}}
+/* La portada entra apenas se abre el círculo */
+.entering #art{animation:unveil 1.3s 2.55s cubic-bezier(.22,1,.36,1) both}
+.entering .dock{animation:rise 1s 2.9s cubic-bezier(.22,1,.36,1) both}
+
+/* Logo de la barra: lo hace aparecer un cursor */
+#bar .brand.pieza-pendiente{opacity:0!important;filter:none}
+.equipo-v3{z-index:25}
+
+/* Arrastres más pulidos */
+.destino{position:absolute;pointer-events:none;border:1.5px dashed var(--c);border-radius:12px;background:color-mix(in srgb,var(--c) 6%,transparent);opacity:0;animation:destinoIn .3s ease forwards;transition:opacity .4s,transform .4s}
+.destino.lleno{opacity:0!important;transform:scale(1.04);animation:none}
+@keyframes destinoIn{to{opacity:.9}}
+.pieza-arrastrando{box-shadow:0 34px 60px -18px #000000a6,0 0 0 1px color-mix(in srgb,var(--c) 50%,transparent)}
+.pieza-soltada{animation:soltar .6s cubic-bezier(.22,1,.36,1)}
+@keyframes soltar{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c,#467aff) 60%,transparent)}40%{transform:scale(.985)}100%{box-shadow:0 0 0 14px transparent;transform:none}}
+.ajustando{position:relative;z-index:15}
+/* Anillo del equipo alrededor del ángel */
+.anillo-equipo{position:absolute;pointer-events:none;overflow:visible;transition:opacity .45s}
+.anillo-equipo circle{fill:none;stroke:#467aff;stroke-width:1.5;stroke-dasharray:.004 .012;opacity:.85;animation:anilloGira 6s linear infinite}
+.anillo-equipo circle.b{stroke:#9cc0ff;stroke-width:1;stroke-dasharray:1;stroke-dashoffset:1;opacity:.5;animation:anilloTraza 1.4s cubic-bezier(.65,0,.35,1) forwards}
+.anillo-equipo.fuera{opacity:0}
+@keyframes anilloGira{to{stroke-dashoffset:-1}}
+@keyframes anilloTraza{to{stroke-dashoffset:0}}
+
+/* Mega Uni Store: cuadro de estado como el de SIGMAP Aqua */
+.monitor-stock{--status:#62f1cc}
+.monitor-stock .read-status{grid-row:1/4}
+.stock-barra{height:6px;border-radius:6px;background:#ffffff14;overflow:hidden}
+.stock-barra i{display:block;height:100%;background:var(--status);transform-origin:left;transition:transform .6s cubic-bezier(.22,1,.36,1),background .4s}
+.stock-movs{margin:0;color:#9aa6bd;font-size:11px}
+.stock-movs b{color:#fff;font-weight:400;margin-left:6px}
+@media(max-width:880px){.monitor-stock .read-status{grid-row:auto}}
+
+/* Sobre mí: sin espacio vacío arriba ni abajo del carnet */
+.bio{padding-block:clamp(56px,6vw,92px)}
+.carnet-escena{height:640px}
+@media(max-width:880px){.carnet-escena{height:560px}}
+@media(max-width:380px){.carnet-escena{height:520px}}
+/* Carnet: el reverso siempre visible al girar (la cara que se ve la decide carnet.js) */
+.cara{-webkit-backface-visibility:visible;backface-visibility:visible}
+
+/* Línea de tiempo más marcada y fechas que resaltan */
+.linea-tiempo:before,.linea-tiempo:after{width:4px;left:9px;border-radius:4px}
+.linea-tiempo li:before{width:16px;height:16px;left:-51px;top:38px;border-width:3px}
+.linea-tiempo li.reached:before{box-shadow:0 0 0 7px #3366ff26}
+.event .mono{font-size:14px;letter-spacing:.1em;color:#2f5bea;background:#3366ff12;border:1px solid #3366ff33;border-radius:30px;padding:7px 14px;width:fit-content;height:fit-content;margin-top:2px}
+@media(max-width:880px){.linea-tiempo li:before{left:-31px;top:27px}.linea-tiempo:before,.linea-tiempo:after{left:7px}}

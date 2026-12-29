@@ -135,7 +135,7 @@
 .ed-puertas{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:110px;height:40px;display:flex;gap:2px;padding:3px 3px 0;background:#59648f;border-radius:6px 6px 0 0}
 .ed-puertas i{flex:1;background:linear-gradient(115deg,#ffe9a5,#c9a85a 45%,#fff3c4 55%,#b8954a);animation:ed-puerta 7s ease-in-out infinite}
 .ed-puertas i:first-child{transform-origin:left}.ed-puertas i:last-child{transform-origin:right}
-.ed-calle{display:block;width:calc(100% + 8%);margin:-58px -4% 0;height:130px;position:relative;z-index:3;pointer-events:none}
+.ed-calle{display:block;width:calc(100% + 8%);margin:-98px -4% 0;height:170px;position:relative;z-index:3;pointer-events:none}
 /* Construcción al llegar */
 .por-construir .ed-piso,.por-construir .ed-azotea,.por-construir .ed-hueco,.por-construir .ed-base{opacity:0}
 .por-construir.construido .ed-base{animation:ed-sube .5s var(--ease) forwards}
@@ -148,6 +148,25 @@
 @keyframes ed-cae{from{opacity:0;transform:translateY(-70px)}to{opacity:1;transform:none}}
 @keyframes ed-sube{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
 @keyframes ed-neon{0%,30%,55%{opacity:.25}20%,45%,70%,100%{opacity:1}}
+
+/* El marco con su propio cielo: un día completo cada minuto */
+.ed-mundo{--horizonte:#111a3d;border:1px solid #467aff55;border-radius:22px;overflow:hidden;background:linear-gradient(var(--horizonte),#070a14 520px);box-shadow:0 30px 80px -40px #467aff80;padding:0 clamp(6px,2vw,26px) 8px}
+.ed-firmamento{position:relative;height:400px;margin:0 calc(-1 * clamp(6px,2vw,26px))}
+.ed-cielo{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ed-lema{position:absolute;left:0;right:0;top:92px;text-align:center;padding:0 16px;text-shadow:0 2px 16px #000a,0 0 4px #000a;pointer-events:none}
+.ed-lema:before{content:'';position:absolute;inset:-34px 8%;background:radial-gradient(closest-side,#060a1e8c,#060a1e00);z-index:-1}
+.ed-lema b{display:block;font:700 clamp(62px,10vw,118px)/.95 DM,Arial,sans-serif;letter-spacing:-.05em}
+.ed-lema span{display:block;font-weight:700;font-size:clamp(17px,2.2vw,25px)}
+.ed-lema small{display:block;font-size:13px;margin-top:6px;color:#eef1fa}
+.ed-momento{position:absolute;right:14px;top:14px;display:flex;align-items:center;gap:9px;border:1px solid #ffffff40;border-radius:100px;padding:8px 14px;background:#05070cb3;min-height:36px}
+.ed-momento i{width:9px;height:9px;border-radius:50%;background:#ffdd55;box-shadow:0 0 10px #ffdd55}
+[data-cielo=noche] .ed-momento i{background:#f1f0dc;box-shadow:0 0 10px #cfd8ff}
+.ed-mundo .ed-torre{margin-top:-86px;position:relative}
+.ed-mundo .ed-azotea:before,.ed-mundo .ed-azotea:after{display:none}
+.ed-mundo .ed-ciudad{display:none}
+/* Aviso del piso que recibe a un cliente */
+.ed-piso.visitado{box-shadow:0 0 0 2px var(--piso),0 0 40px -6px var(--piso);z-index:4}
+.ed-piso.visitado:after{content:attr(data-visita);position:absolute;right:14px;top:8px;background:var(--piso);color:#06080e;font-weight:700;font-size:12px;border-radius:100px;padding:4px 12px;animation:ed-entra .35s both;pointer-events:none;z-index:5}
 
 @keyframes ed-parpadeo{to{opacity:.2}}
 @keyframes ed-entra{from{opacity:0;transform:translateX(-10px)}}
@@ -178,4 +197,10 @@ body:has(.ed-piso.abierto) .cursores-globales{opacity:0;pointer-events:none}
   .ed-losa{margin-inline:-3px}
   .ed-tanque{left:6%}.ed-helice{right:5%}
   .ed-vitrina{border-width:3px}
+}
+@media(max-width:760px){
+  .ed-firmamento{height:340px}
+  .ed-lema{top:76px}
+  .ed-momento{right:8px;top:8px;font-size:10px}
+  .ed-mundo .ed-torre{margin-top:-64px}
 }

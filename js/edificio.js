@@ -9,7 +9,10 @@
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const L = (es, ing) => en ? ing : es;
   const colombia = () => new Date(Date.now() - 5 * 3600e3); // UTC-5, sin horario de verano
-  const hora = () => colombia().getUTCHours();
+  const DIA_MS = 60000;
+  let horaCiclo = colombia().getUTCHours() + colombia().getUTCMinutes() / 60;
+  const hora = () => horaCiclo;
+  const momento = h => h >= 5 && h < 7 ? L('Amanece', 'Sunrise') : h >= 7 && h < 16 ? L('De día', 'Daytime') : h >= 16 && h < 18.5 ? L('Atardece', 'Sunset') : L('De noche', 'Night time');
 
   // ---------- Contenido ----------
   // p(nombre, puesto, qué hace, lo que dice, línea de bitácora, [piel, pelo, camisa, peinado, gafas])
@@ -500,8 +503,100 @@
     persona(c, w / 2, h / 2 + 76 * s, s, q.look, { t: 500, saluda, sentado: true });
   }
 
+  // ---------- El cielo: un día completo pasa sobre el edificio ----------
+  const CIELOS = [ // hora, color arriba, color del horizonte
+    [0, '#03040f', '#111a3d'], [4.5, '#070b22', '#232c5c'], [6, '#39418a', '#ff9e7a'], [7.5, '#3f8ff0', '#bfe4ff'],
+    [12, '#2a7ae8', '#a8d8ff'], [16, '#3f7fd8', '#ffd9a0'], [17.8, '#40347a', '#ff7f5c'], [19.2, '#0b0f30', '#38306a'], [24, '#03040f', '#111a3d']];
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const mezcla = (a, b, k) => { const x = rgb(a), y = rgb(b); return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * k)).join(',')})`; };
+  function colores(h) {
+    const i = CIELOS.findIndex((x, k) => h >= x[0] && h <= CIELOS[k + 1][0]);
+    const a = CIELOS[i], b = CIELOS[i + 1], k = (h - a[0]) / (b[0] - a[0]);
+    return [mezcla(a[1], b[1], k), mezcla(a[2], b[2], k)];
+  }
+  const oscuridad = h => h >= 19.2 || h < 4.8 ? 1 : h >= 17.2 ? (h - 17.2) / 2 : h < 6.8 ? (6.8 - h) / 2 : 0;
+  function Cielo(lienzo) {
+    const c = lienzo.getContext('2d');
+    const azar = (i, m) => (Math.sin(i * 91.7) * 43758.5 % 1 + 1) % 1 * m;
+    function astro(w, h, k, sol) { // k: de 0 (sale) a 1 (se oculta)
+      const x = w * (.05 + .9 * k), y = h - 46 - Math.sin(Math.PI * k) * (h - 92);
+      const radio = sol ? 24 : 19;
+      const g = c.createRadialGradient(x, y, radio * .5, x, y, radio * (sol ? 5 : 3.6));
+      g.addColorStop(0, sol ? '#ffe27acc' : '#cfd8ff66'); g.addColorStop(1, '#ffffff00');
+      c.fillStyle = g; c.fillRect(x - 130, y - 130, 260, 260);
+      if (sol) {
+        c.save(); c.translate(x, y); c.rotate(horaCiclo * .5); c.strokeStyle = '#ffd95c'; c.lineWidth = 3; c.lineCap = 'round';
+        for (let i = 0; i < 12; i++) { c.rotate(Math.PI / 6); c.beginPath(); c.moveTo(0, -31); c.lineTo(0, i % 2 ? -37 : -43); c.stroke(); }
+        c.restore(); circulo(c, x, y, radio, '#ffdd55'); circulo(c, x - 6, y - 6, radio * .5, '#fff1a8');
+      } else {
+        circulo(c, x, y, radio, '#f1f0dc');
+        for (const [dx, dy, rr] of [[-6, -4, 4.5], [5, 5, 3.4], [6, -7, 2.4], [-3, 9, 2]]) circulo(c, x + dx, y + dy, rr, '#d3d2bc');
+      }
+    }
+    function nube(x, y, e, alfa) {
+      c.globalAlpha = alfa;
+      for (const [dx, dy, rr] of [[0, 0, 18], [20, -8, 22], [44, 0, 17], [22, 6, 19]]) circulo(c, x + dx * e, y + dy * e, rr * e, '#ffffff');
+      c.globalAlpha = 1;
+    }
+    return {
+      lienzo, fluido: true,
+      dibujar(t) {
+        const d = Math.min(devicePixelRatio || 1, 2), w = lienzo.clientWidth, h = lienzo.clientHeight;
+        if (!w) return;
+        if (lienzo.width !== Math.round(w * d) || lienzo.height !== Math.round(h * d)) { lienzo.width = Math.round(w * d); lienzo.height = Math.round(h * d); }
+        c.setTransform(d, 0, 0, d, 0, 0);
+        const hh = horaCiclo, [alto, bajo] = colores(hh), noche = oscuridad(hh);
+        const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, alto); g.addColorStop(1, bajo); c.fillStyle = g; c.fillRect(0, 0, w, h);
+        if (noche > 0) {
+          for (let i = 0; i < 90; i++) { c.globalAlpha = noche * (.35 + .65 * Math.abs(Math.sin(t / 700 + i))); circulo(c, azar(i + 1, w), azar(i + 200, h * .82), i % 11 ? .9 : 1.7, '#ffffff'); }
+          const f = (t % 7000) / 900; // estrella fugaz
+          if (f < 1) { c.globalAlpha = noche * (1 - f); c.strokeStyle = '#fff'; c.lineWidth = 1.6; const x = w * .25 + f * w * .3, y = 24 + f * 70; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 46, y - 11); c.stroke(); }
+          c.globalAlpha = 1;
+        }
+        // la órbita que recorren
+        c.strokeStyle = '#ffffff26'; c.setLineDash([2, 8]); c.lineWidth = 1.4; c.beginPath();
+        for (let i = 0; i <= 40; i++) { const k = i / 40, x = w * (.05 + .9 * k), y = h - 46 - Math.sin(Math.PI * k) * (h - 92); i ? c.lineTo(x, y) : c.moveTo(x, y); }
+        c.stroke(); c.setLineDash([]);
+        if (hh >= 6 && hh < 18) astro(w, h, (hh - 6) / 12, true); else astro(w, h, ((hh - 18 + 24) % 24) / 12, false);
+        for (let i = 0; i < 4; i++) nube((t * (.008 + i * .003) + i * w * .31) % (w + 200) - 100, 40 + i * 34, .7 + (i % 3) * .2, .7 * (1 - noche) + .06);
+        // ciudad al horizonte, con ventanas que se prenden de noche
+        for (let i = 0, x = 0; x < w; i++) {
+          const bw = 26 + azar(i + 3, 34), bh = 24 + azar(i + 50, 66);
+          c.fillStyle = mezcla('#3c5a9a', '#090c1d', noche); c.fillRect(x, h - bh, bw, bh);
+          if (noche > .25) for (let vy = h - bh + 7; vy < h - 6; vy += 11) for (let vx = x + 5; vx < x + bw - 6; vx += 10) if (azar(vx * 3 + vy, 1) > .62) { c.fillStyle = `rgba(255,216,122,${noche * .85})`; c.fillRect(vx, vy, 4, 5); }
+          x += bw + 2;
+        }
+      }
+    };
+  }
+
   // ---------- La calle frente al edificio ----------
-  function Calle(lienzo) {
+  function Calle(lienzo, alEntrar) {
+    const PEDIDOS = [ // lo que dicen y el piso al que van
+      [L('¿Me hacen una página?', 'Can you build my site?'), 0], [L('¡Quiero ese morral!', 'I want that backpack!'), 1],
+      [L('Necesito controlar mi inventario', 'I need stock control'), 2], [L('¿Y el agua de mis estanques?', 'What about my ponds?'), 3],
+      [L('¿Contestan mi WhatsApp?', 'Can you answer my WhatsApp?'), 0], [L('¿Quién dirige todo esto?', 'Who runs all this?'), 4]];
+    const TRAJES = [['#d9a07a', '#2b1710', '#f4d35e', 'largo', 0], ['#8d5a3c', '#140e0c', '#ff6b81', 'rizos', 0], ['#e8b796', '#8a4a20', '#55eaca', 'corto', 1],
+      ['#c48a62', '#1c1c22', '#b57bff', 'mono', 0], ['#e3b08c', '#4b2f1d', '#ff9f43', 'gorra', 0]];
+    const CADA = 11000;
+    let numero = -1, avisado = -1;
+    // Un cliente recorre: llegar (0-3,4 s), mirar y preguntar (3,4-7,4 s), entrar (7,4-9,6 s)
+    function cliente(t, w, turno, desfase) {
+      const vuelta = t + desfase, n = Math.floor(vuelta / CADA), k = vuelta % CADA, id = n * 2 + turno;
+      if (k > 9600) return;
+      const lado = turno ? -1 : 1, puerta = w / 2, parada = puerta - lado * Math.min(w * .22, 190), borde = turno ? w + 30 : -30;
+      let x, anda = true, escala = .62, alfa = 1;
+      if (k < 3400) x = borde + (parada - borde) * (k / 3400);
+      else if (k < 7400) { x = parada; anda = false; }
+      else { const p = (k - 7400) / 2200; x = parada + (puerta - parada) * p; if (p > .8) { alfa = (1 - p) * 5; escala = .62 - (p - .8) * .5; } }
+      const [dice, piso] = PEDIDOS[id % PEDIDOS.length];
+      c.globalAlpha = Math.max(0, alfa);
+      persona(c, x, 46, escala, TRAJES[id % TRAJES.length], { t: t + turno * 900, anda, lado, saluda: !anda && k > 5600 });
+      etiqueta(c, x, -30 + (1 - escala / .62) * 30, turno ? L('Próximo cliente', 'Next client') : L('Tú', 'You'), turno ? '#ffac52' : '#467aff', 10);
+      if (!anda && k > 3700) globo(c, x, -40, dice, w < 500 ? 10 : 12, [0, -70, w, 0]);
+      c.globalAlpha = 1;
+      if (k > 9200 && avisado !== id) { avisado = id; alEntrar(piso, turno); }
+    }
     const c = lienzo.getContext('2d');
     const vecinos = [['#c98e68', '#2a1a14', '#ef5da8', 'largo', 0], ['#8d5a3c', '#140e0c', '#2fbf9b', 'gorra', 0], ['#e3b08c', '#5a2e17', '#6f98ff', 'corto', 1]];
     function carro(x, y, color, dir) {
@@ -520,23 +615,24 @@
       if (hora() >= 18 || hora() < 6) { const g = c.createRadialGradient(x, y - 58, 0, x, y - 58, 40); g.addColorStop(0, '#ffe9a555'); g.addColorStop(1, '#ffe9a500'); c.fillStyle = g; c.fillRect(x - 40, y - 98, 80, 80); circulo(c, x, y - 59, 3, '#fff3c4'); }
     }
     return {
-      lienzo,
+      lienzo, fluido: true,
       dibujar(t) {
         const d = Math.min(devicePixelRatio || 1, 2), w = lienzo.clientWidth, h = lienzo.clientHeight;
         if (!w) return;
         if (lienzo.width !== Math.round(w * d) || lienzo.height !== Math.round(h * d)) { lienzo.width = Math.round(w * d); lienzo.height = Math.round(h * d); }
-        c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h); c.translate(0, 30);
+        c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h); c.translate(0, 70);
         c.fillStyle = '#2a3148'; c.fillRect(0, 34, w, 14);
-        c.fillStyle = '#10131d'; c.fillRect(0, 48, w, h - 78);
+        c.fillStyle = '#10131d'; c.fillRect(0, 48, w, h - 118);
         c.fillStyle = '#ffd87a88'; for (let x = 0; x < w; x += 46) c.fillRect(x, 74, 22, 3);
         for (const x of [w * .06, w * .3, w * .72, w * .94]) farol(x, 44);
         for (const x of [w * .15, w * .84]) arbol(x, 44, t);
         vecinos.forEach((v, i) => {
           const dir = i % 2 ? -1 : 1, x = (((t * (.018 + i * .006) + i * w * .37) % (w + 60)) + w + 60) % (w + 60) - 30;
-          persona(c, dir > 0 ? x : w - x, 45, .44, v, { t: t + i * 700, anda: true, lado: dir });
+          persona(c, dir > 0 ? x : w - x, 45, .42, v, { t: t + i * 700, anda: true, lado: dir });
         });
         carro((t * .09) % (w + 260) - 130, 68, '#467aff', 1);
         carro(w + 130 - (t * .065 + w * .6) % (w + 260), 90, '#ffac52', -1);
+        if (!quieto) { cliente(t, w, 0, 2600); cliente(t, w, 1, 8100); }
       }
     };
   }
@@ -552,6 +648,13 @@
       </div>
     </div>
     <dl class="ed-cifras">${[[PISOS.length, L('pisos', 'floors')], [PISOS.reduce((n, x) => n + x.equipo.length, 0), L('en el equipo', 'on the team')], [4, L('proyectos', 'projects')]].map(([n, t]) => `<div><dt>${t}</dt><dd>${n}</dd></div>`).join('')}</dl>
+    <div class="ed-mundo">
+      <div class="ed-firmamento">
+        <canvas class="ed-cielo" aria-hidden="true"></canvas>
+        <div class="ed-lema"><b>24/7</b><span>${L('Mis agentes y proyectos, trabajando de día y de noche', 'My agents and projects, working day and night')}</span>
+        <small>${L('WhatsApp contesta a cualquier hora; las rondas corren solas en su horario.', 'WhatsApp replies at any hour; scheduled rounds run on their own.')}</small></div>
+        <button type="button" class="ed-momento mono" data-ciclo><i></i><span></span></button>
+      </div>
     <div class="ed-torre">
       <div class="ed-ciudad" aria-hidden="true"></div>
       <div class="ed-azotea" aria-hidden="true"><span class="ed-tanque"></span><span class="ed-baranda"></span><span class="ed-helice"></span><div class="ed-letrero">${L('PROYECTOS', 'PROJECTS')}</div><span class="ed-antena"><i></i></span></div>
@@ -594,16 +697,44 @@
       <div class="ed-base" aria-hidden="true"><span class="ed-toldo">${L('ENTRADA', 'ENTRANCE')}</span><span class="ed-puertas"><i></i><i></i></span></div>
       <canvas class="ed-calle" aria-hidden="true"></canvas>
     </div>
-    <p class="ed-nota">${L('Las personas de estas oficinas son agentes de IA y módulos de mis sistemas, dibujados como equipo. Lo que hacen en pantalla es un ejemplo; el reloj y los horarios sí son reales.',
-                          'The people in these offices are AI agents and modules of my systems, drawn as a team. What they do on screen is an example; the clock and schedules are real.')}</p>`;
+    </div>
+    <p class="ed-nota">${L('Las personas de estas oficinas son agentes de IA y módulos de mis sistemas, dibujados como equipo. Lo que hacen en pantalla es un ejemplo; el reloj y los horarios sí son reales. El cielo es un día acelerado en un minuto y los clientes de la calle son ilustrativos.',
+                          'The people in these offices are AI agents and modules of my systems, drawn as a team. What they do on screen is an example; the clock and schedules are real. The sky is one day sped up into a minute, and the clients in the street are illustrative.')}</p>`;
 
   // ---------- Ascensor, puertas y animación ----------
   const pisos = [...raiz.querySelectorAll('.ed-piso')];
   const fachadas = pisos.map((el, i) => Fachada(PISOS[i], el.querySelector('.ed-vitrina')));
   const oficinas = pisos.map((el, i) => Oficina(PISOS[i], el.querySelector('.ed-sala')));
   pisos.forEach((el, i) => el.querySelectorAll('.ed-chip canvas').forEach((l, k) => retrato(l, PISOS[i].equipo[k])));
-  const calle = Calle(raiz.querySelector('.ed-calle'));
-  fachadas.push(calle);
+  // Cuando un cliente cruza la puerta, el ascensor lo lleva a su piso
+  const mundo = raiz.querySelector('.ed-mundo');
+  function recibir(i, turno) {
+    const el = pisos[i];
+    if (!el) return;
+    el.dataset.visita = turno ? L('Entra un próximo cliente', 'A next client walks in') : L('Entras tú', 'You walk in');
+    el.classList.add('visitado');
+    setTimeout(() => el.classList.remove('visitado'), 3200);
+    if (actual < 0) { ultimo = i; moverCabina(); }
+  }
+  const calle = Calle(raiz.querySelector('.ed-calle'), recibir);
+  const cielo3 = Cielo(raiz.querySelector('.ed-cielo'));
+  fachadas.push(calle, cielo3);
+  // El ciclo de un día, con botón para detenerlo
+  const bCiclo = raiz.querySelector('[data-ciclo]');
+  let corre = !quieto, anterior = '';
+  function marcar() {
+    const h = Math.floor(horaCiclo), m = Math.floor(horaCiclo % 1 * 6) * 10;
+    const texto = `${momento(horaCiclo)} · ${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'a. m.' : 'p. m.'}${corre ? '' : ' ❚❚'}`;
+    if (texto === anterior) return;
+    anterior = texto;
+    bCiclo.lastElementChild.textContent = texto;
+    mundo.dataset.cielo = oscuridad(horaCiclo) > .5 ? 'noche' : 'dia';
+    mundo.style.setProperty('--horizonte', colores(horaCiclo)[1]);
+  }
+  bCiclo.disabled = quieto;
+  bCiclo.title = L('Detener o seguir el ciclo de día y noche', 'Pause or resume the day-night cycle');
+  bCiclo.addEventListener('click', () => { corre = !corre; marcar(); });
+  marcar();
   const cabina = raiz.querySelector('.ed-cabina');
   const cuerpo = raiz.querySelector('.ed-cuerpo');
   let actual = -1, ultimo = 0, espera = 0;
@@ -611,12 +742,14 @@
   const visibles = new Set();
   const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? visibles.add(e.target) : visibles.delete(e.target)));
   fachadas.forEach(f => io.observe(f.lienzo));
-  if (quieto) new ResizeObserver(() => calle.dibujar(0)).observe(calle.lienzo); oficinas.forEach(o => io.observe(o.lienzo));
+  if (quieto) new ResizeObserver(() => { calle.dibujar(0); cielo3.dibujar(0); }).observe(mundo); oficinas.forEach(o => io.observe(o.lienzo));
   let antes = performance.now(), tFachada = 0;
   function bucle(ahora) {
     const dt = Math.max(0, Math.min(ahora - antes, 60)); antes = ahora;
+    if (corre) { horaCiclo = (horaCiclo + dt * 24 / DIA_MS) % 24; marcar(); }
     if (actual >= 0 && visibles.has(oficinas[actual].lienzo)) oficinas[actual].cuadro(dt);
-    if (ahora - tFachada > 45) { tFachada = ahora; fachadas.forEach(f => visibles.has(f.lienzo) && f.dibujar(ahora)); }
+    fachadas.forEach(f => f.fluido && visibles.has(f.lienzo) && f.dibujar(ahora));
+    if (ahora - tFachada > 45) { tFachada = ahora; fachadas.forEach(f => !f.fluido && visibles.has(f.lienzo) && f.dibujar(ahora)); }
     requestAnimationFrame(bucle);
   }
   if (quieto) new ResizeObserver(() => fachadas.forEach(f => f.dibujar(0))).observe(cuerpo);
@@ -705,7 +838,6 @@
   // ---------- Reloj de Colombia ----------
   function reloj() {
     const c = colombia(), h = c.getUTCHours(), m = String(c.getUTCMinutes()).padStart(2, '0');
-    raiz.dataset.cielo = h >= 18 || h < 6 ? 'noche' : h >= 16 ? 'tarde' : 'dia';
     raiz.querySelector('[data-reloj]').textContent = `${h % 12 || 12}:${m} ${h < 12 ? 'a. m.' : 'p. m.'}`;
     pisos.forEach((el, i) => {
       const hueco = el.querySelector('[data-proxima]');

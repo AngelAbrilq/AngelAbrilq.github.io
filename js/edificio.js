@@ -19,8 +19,8 @@
   const p = (nombre, rol, hace, dice, log, look) => ({ nombre, rol, hace, dice, log, look });
   const PISOS = [
     { id: 'nexus', stack: ['Claude','Cloudflare Workers','WhatsApp','Gmail','Telegram'], num: '4', color: '#467aff', nombre: 'Nexus',
-      lema: L('Automatización y páginas para negocios', 'Automation and websites for businesses'),
-      texto: L('Mi servicio para negocios locales: catálogos, reservas y páginas web. El equipo busca negocios, prepara el contacto y atiende WhatsApp.', 'My service for local businesses: catalogues, bookings and websites. The team researches businesses, prepares outreach and handles WhatsApp.'),
+      lema: L('Que tu negocio responda aunque estés ocupado', 'Your business replies even when you are busy'),
+      texto: L('¿Se te van clientes por no contestar a tiempo? Te hago la página, el catálogo o las reservas, con un asistente que atiende tu WhatsApp.', 'Losing customers because you reply late? I build your website, catalogue or bookings, with an assistant that handles your WhatsApp.'),
       datos: [[L('Programado', 'Scheduled'), L('Lun a vie, 7:30 a. m.', 'Mon–Fri, 7:30 a.m.')], [L('Estado', 'Status'), L('Buscando primeros clientes', 'Looking for first clients')]],
       proxima: [7, 30, true],
       equipo: [
@@ -31,8 +31,8 @@
         p('Andrés', L('Avisos', 'Alerts'), L('Me avisa al celular lo que necesita una persona y me entrega un resumen.', 'Pings my phone when a human is needed and sends me a summary.'), L('Ángel, hay algo para ti', 'Ángel, this one’s yours'), L('avisa por Telegram que hay algo por decidir', 'flags a decision on Telegram'), ['#b97f57', '#1c1c22', '#ff6b81', 'gorra', 0])
       ] },
     { id: 'morralito', stack: ['Claude','Cloudflare Workers','WhatsApp','Buffer','Telegram'], num: '3', color: '#ffac52', nombre: 'Morralito',
-      lema: L('Tienda por encargo, operada con agentes', 'Made-to-order shop run with agents'),
-      texto: L('Comercio electrónico sin inventario: el cliente elige, se confirman existencias y el producto se pide al proveedor. Cada compra la apruebo yo.', 'E-commerce without inventory: the customer picks, stock is confirmed and the product is ordered from the supplier. I approve every purchase.'),
+      lema: L('Morrales y loncheras con envío gratis', 'Backpacks and lunch bags, free shipping'),
+      texto: L('Eliges, confirmamos que haya y te llega a la puerta, con envío gratis en 12 ciudades de Colombia. ¿Quieres una tienda así, sin llenar una bodega? También la hago.', 'You choose, we confirm stock and it arrives at your door, with free shipping to 12 Colombian cities. Want a shop like this, without a warehouse? I build those too.'),
       datos: [[L('Programado', 'Scheduled'), L('Todos los días, 7:30 a. m.', 'Daily, 7:30 a.m.')], [L('Estado', 'Status'), L('En pruebas', 'In testing')]],
       proxima: [7, 30, false],
       equipo: [
@@ -43,8 +43,8 @@
         p('Paula', L('Pedidos', 'Orders'), L('Prepara la orden de compra y espera mi aprobación. Sin ella no se compra nada.', 'Prepares the purchase order and waits for my approval. Nothing is bought without it.'), L('Espero tu aprobación', 'Waiting for your OK'), L('deja la orden lista para que yo la apruebe', 'leaves the order ready for my approval'), ['#9a6242', '#0f0b0a', '#f4d35e', 'rizos', 0])
       ] },
     { id: 'mega', stack: ['PHP','Laravel','MySQL','Tailwind CSS','Alpine.js'], num: '2', color: '#a995ff', nombre: 'Mega Uni Store', repo: 'Mega_Uni_Store', enlace: '#mega',
-      lema: L('Sistema de gestión para una tienda', 'Store management system'),
-      texto: L('Cada compra, venta y devolución pasa por un kardex que explica el saldo de cada producto. Aquí cada persona es un módulo del sistema.', 'Every purchase, sale and return goes through a stock ledger that explains each balance. Here each person is a module of the system.'),
+      lema: L('Saber qué tienes, qué vendiste y qué falta', 'Know what you have, sold and need'),
+      texto: L('Cada venta descuenta el inventario sola y queda registrado quién hizo qué. Se acaban las cuentas que no cuadran. Aquí cada persona es una parte del sistema.', 'Every sale updates stock by itself and records who did what. No more totals that do not add up. Here each person is a part of the system.'),
       datos: [[L('Pruebas', 'Tests'), L('493 automatizadas', '493 automated')], ['Stack', 'Laravel · MySQL']],
       equipo: [
         p('Diego', L('Caja', 'Till'), L('Punto de venta: registra la venta y el turno de caja.', 'Point of sale: records the sale and the cash shift.'), L('¡Venta registrada!', 'Sale recorded!'), L('registra una venta de ejemplo', 'records a sample sale'), ['#d9a07a', '#1d1512', '#a995ff', 'corto', 0]),
@@ -53,8 +53,8 @@
         p('Gabriela', L('Reportes', 'Reports'), L('Arma los reportes y muestra a cada quien solo lo que su rol permite.', 'Builds reports and shows each person only what their role allows.'), L('Reporte actualizado', 'Report updated'), L('actualiza el reporte', 'updates the report'), ['#c98e68', '#33140f', '#6f98ff', 'mono', 1])
       ] },
     { id: 'aqua', stack: ['ESP32','Django REST','MySQL','Chart.js','Python'], num: '1', color: '#55eaca', nombre: 'SIGMAP Aqua', repo: 'Sigmap_aqua', enlace: '#aqua',
-      lema: L('Calidad del agua para piscicultura', 'Water quality for fish farming'),
-      texto: L('Un ESP32 mide pH, temperatura y turbidez; la API guarda las lecturas y avisa si algo se sale de rango. Prototipo de banco hecho en equipo en el SENA.', 'An ESP32 measures pH, temperature and turbidity; the API stores readings and warns when something goes out of range. Bench prototype built by a SENA team.'),
+      lema: L('Agricultura 4.0 para estanques', 'Agriculture 4.0 for ponds'),
+      texto: L('Vigila el agua de tu producción piscícola y avisa cuando algo se sale de lo normal, para actuar antes de perder peces. Prototipo hecho en equipo en el SENA.', 'Watches the water of your fish farm and warns when something is off, so you act before losing fish. Prototype built by a SENA team.'),
       datos: [[L('Mi rol', 'My role'), L('Líder y backend', 'Lead and backend')], ['Stack', 'Django REST · ESP32']],
       equipo: [
         p('Esteban', L('Sensor ESP32', 'ESP32 sensor'), L('El ESP32 toma las lecturas de pH, temperatura y turbidez y las envía.', 'The ESP32 reads pH, temperature and turbidity and sends them.'), L('Midiendo el estanque', 'Reading the pond'), L('envía una lectura de ejemplo', 'sends a sample reading'), ['#b97f57', '#201512', '#55eaca', 'gorra', 0]),

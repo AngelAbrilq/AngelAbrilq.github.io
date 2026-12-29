@@ -32,7 +32,7 @@
   document.querySelectorAll('.description > p:not(.mono), .bio-text > p:not(.kicker), .contacto-tarjeta > p').forEach(el => agregar(el, 'escribir'));
   document.querySelectorAll('.archive > summary').forEach(el => agregar(el, 'arrastrar'));
   document.querySelectorAll('.contacto-tarjeta').forEach(el => agregar(el, 'arrastrar'));
-  document.querySelectorAll('.contacto-tarjeta-botones .btn').forEach(el => agregar(el, 'arrastrar'));
+  document.querySelectorAll('.contacto-tarjeta:not(.viva) .contacto-tarjeta-botones .btn').forEach(el => agregar(el, 'arrastrar'));
   // Resto de la página: lo que el v2 marcaba para construir, más los títulos de sección
   document.querySelectorAll('main .kicker').forEach(el => { if (!el.closest('#inicio')) agregar(el, 'escribir'); });
   document.querySelectorAll('[data-build]').forEach(el => {
@@ -178,7 +178,7 @@
       if (!el.dataset.hecho) { el.dataset.hecho = '1'; construido(el); }
     });
     pz.el.style.transform = ''; pz.el.style.transition = ''; pz.el.style.clipPath = ''; pz.el.style.transformOrigin = '';
-    if (pz.el.matches('.contacto-tarjeta') && !cierreHecho) { cierreHecho = true; lanzarEnjambre(pz.el, 3200); }
+    if (pz.el.matches('.contacto-tarjeta:not(.viva)') && !cierreHecho) { cierreHecho = true; lanzarEnjambre(pz.el, 3200); }
   }
 
   // ---- Tipos de trabajo ----
@@ -506,6 +506,14 @@
       enjambre = e.fin ? enjambre : null;
     }
   }
+  // En el celular dos del equipo siguen paseando con su nombre, para que se vean
+  async function pasear(p) {
+    salirDeEspera(p);
+    const i = personas.indexOf(p);
+    await mover(p, azar(16, window.innerWidth - 150), sy() + window.innerHeight * azar(i ? .5 : .2, i ? .82 : .48), 1100);
+    if (Math.random() < .4) await clic(p);
+    await esperar(azar(900, 2200));
+  }
   const presentacion = [];
   async function trabajar(p, gen) {
     while (activos && gen === generacion) {
@@ -518,6 +526,7 @@
         ultimoAjuste = Date.now(); salirDeEspera(p);
         const el = algoParaAjustar(); if (el) await ajustar(p, el);
       }
+      else if (window.innerWidth < 760 && personas.indexOf(p) < 2) { await pasear(p); }
       else { await aparcar(p); continue; }
       const top = sy(), bajo = sy() + window.innerHeight;
       if (p.y < top - 50 || p.y > bajo + 50) {

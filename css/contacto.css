@@ -1,0 +1,33 @@
+.contacto-tarjeta.viva{--caso:#5df4a6;background:linear-gradient(160deg,#0f1c46,#0a1030 55%,#060914);border:1px solid #6f8cff55;box-shadow:0 30px 90px -40px var(--caso);transition:box-shadow .6s}
+.viva:before,.viva:after{content:'';position:absolute;z-index:-1;border-radius:50%;filter:blur(60px);width:75%;aspect-ratio:1;pointer-events:none}
+.viva:before{background:#2f63ff;opacity:.55;top:-28%;right:-22%}
+.viva:after{background:var(--caso);opacity:.28;bottom:-30%;left:-28%;transition:background .6s}
+.viva.en-vista:before{animation:aurora 9s ease-in-out infinite alternate}
+.viva.en-vista:after{animation:aurora 11s ease-in-out infinite alternate-reverse}
+@keyframes aurora{to{transform:translate(-30%,25%) scale(1.3)}}
+.viva .contact-art{height:56px}
+.viva .contact-art:before{display:none}
+.viva h3{background:linear-gradient(100deg,#fff 35%,var(--caso) 50%,#fff 65%) 100% 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:4px}
+.viva h3 em{color:var(--caso)}
+.viva.en-vista h3{animation:brillo 4.5s linear infinite}
+@keyframes brillo{to{background-position:-50% 0}}
+.contacto-tarjeta.viva>p{margin:12px 0 0}
+.idea{margin:22px 0}
+.idea-pregunta{font-weight:700;margin-bottom:10px}
+.idea-chips{display:flex;flex-wrap:wrap;gap:8px}
+.idea-chips button{min-height:40px;padding:8px 14px;border-radius:40px;border:1px solid #ffffff38;background:#ffffff0d;color:#eef4ff;font:700 13px DM,Arial,sans-serif;cursor:pointer;transition:background .25s,color .25s,transform .25s}
+.idea-chips button:hover{transform:translateY(-2px);border-color:var(--c)}
+.idea-chips button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#061020}
+.idea-pasos{list-style:none;padding:0;margin:18px 0 8px;display:grid;gap:10px;position:relative}
+.idea-pasos:before{content:'';position:absolute;left:31px;top:26px;bottom:26px;width:2px;background:linear-gradient(var(--caso),transparent)}
+.idea-pasos li{display:flex;gap:14px;align-items:center;padding:11px 14px 11px 12px;border-radius:18px;background:#ffffff12;border:1px solid #ffffff1f;backdrop-filter:blur(8px);position:relative;min-height:66px;animation:paso .55s calc(var(--n)*.6s) cubic-bezier(.2,1.3,.4,1) both}
+.idea-pasos i{font-style:normal;flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:#0a1030;box-shadow:0 0 0 2px var(--caso);font-size:19px}
+.idea-pasos b{display:block;font-size:15px;line-height:1.3}
+.idea-pasos small{display:block;font-size:13px;color:#b7c3e6;line-height:1.35}
+@keyframes paso{from{opacity:0;transform:translateY(18px) scale(.94)}}
+.idea-nota{font:11px Mono,monospace;letter-spacing:.06em;text-transform:uppercase;color:#8fa0cc}
+.contacto-tarjeta.viva .btn:first-child{background:#5df4a6;color:#062a18}
+.viva.en-vista .btn:first-child{animation:llama 2.4s ease-out infinite}
+@keyframes llama{0%{box-shadow:0 0 0 0 #5df4a699}70%,100%{box-shadow:0 0 0 13px #5df4a600}}
+@media(prefers-reduced-motion:reduce){.viva:before,.viva:after,.viva h3,.viva .btn,.idea-pasos li{animation:none!important}}
+@media(min-width:881px){.contacto:has(.viva){align-items:start}}

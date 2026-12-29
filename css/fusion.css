@@ -218,3 +218,8 @@
 .carnet{width:372px}
 @media(max-width:880px){.carnet{width:312px}}
 @media(max-width:380px){.carnet{width:282px}}
+
+/* Línea de tiempo: los círculos quedan centrados sobre la línea */
+.linea-tiempo li:before{box-sizing:border-box}
+/* En pantallas angostas el carnet baja para que la cinta nazca bajo la línea y no tape el texto */
+@media(max-width:880px){.portrait.carnet-fig{margin-top:86px}}

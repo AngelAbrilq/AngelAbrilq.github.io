@@ -1,0 +1,14 @@
+.marcos{list-style:none;margin:25px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.marcos[hidden]{display:none}
+.marcos li{display:flex;flex-direction:column;gap:10px;padding:22px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 13%,#0b0f1c),#080b14 62%);transition:transform .3s,border-color .3s,box-shadow .3s;animation:marco-entra .5s calc(var(--n)*.07s) cubic-bezier(.2,1.2,.4,1) both}
+.marcos li:hover{transform:translateY(-5px);border-color:var(--c);box-shadow:0 20px 44px -26px var(--c)}
+.marcos-leng{align-self:flex-start;font-size:11px;padding:4px 10px;border-radius:30px;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);color:var(--c)}
+.marcos h3{font-size:25px;letter-spacing:-.04em;margin:0;line-height:1.15}
+.marcos p{margin:0;color:var(--dim);font-size:15px}
+.marcos div{display:flex;flex-wrap:wrap;gap:6px}
+.marcos div span{font-size:12px;padding:4px 9px;border-radius:8px;background:#ffffff0f;border:1px solid #ffffff14}
+.marcos small{margin-top:auto;padding-top:6px;color:#8fa0cc;font-size:12px}
+@keyframes marco-entra{from{opacity:0;transform:translateY(20px)}}
+@media(max-width:1040px){.marcos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.marcos{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.marcos li{animation:none}}

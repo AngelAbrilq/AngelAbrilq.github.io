@@ -15,7 +15,7 @@
   // p(nombre, puesto, qué hace, lo que dice, línea de bitácora, [piel, pelo, camisa, peinado, gafas])
   const p = (nombre, rol, hace, dice, log, look) => ({ nombre, rol, hace, dice, log, look });
   const PISOS = [
-    { id: 'nexus', num: '4', color: '#467aff', nombre: 'Nexus',
+    { id: 'nexus', stack: ['Claude','Cloudflare Workers','WhatsApp','Gmail','Telegram'], num: '4', color: '#467aff', nombre: 'Nexus',
       lema: L('Automatización y páginas para negocios', 'Automation and websites for businesses'),
       texto: L('Mi servicio para negocios locales: catálogos, reservas y páginas web. El equipo busca negocios, prepara el contacto y atiende WhatsApp.', 'My service for local businesses: catalogues, bookings and websites. The team researches businesses, prepares outreach and handles WhatsApp.'),
       datos: [[L('Programado', 'Scheduled'), L('Lun a vie, 7:30 a. m.', 'Mon–Fri, 7:30 a.m.')], [L('Estado', 'Status'), L('Buscando primeros clientes', 'Looking for first clients')]],
@@ -27,7 +27,7 @@
         p('Sofía', L('Recepción', 'Front desk'), L('Contesta el WhatsApp con Claude. Si yo escribo en el chat, ella se calla.', 'Answers WhatsApp with Claude. If I type in the chat, she goes quiet.'), L('¡Hola! ¿En qué le ayudo?', 'Hi! How can I help?'), L('responde una pregunta por WhatsApp', 'answers a WhatsApp question'), ['#d9a07a', '#7a3b22', '#b57bff', 'largo', 1]),
         p('Andrés', L('Avisos', 'Alerts'), L('Me avisa al celular lo que necesita una persona y me entrega un resumen.', 'Pings my phone when a human is needed and sends me a summary.'), L('Ángel, hay algo para ti', 'Ángel, this one’s yours'), L('avisa por Telegram que hay algo por decidir', 'flags a decision on Telegram'), ['#b97f57', '#1c1c22', '#ff6b81', 'gorra', 0])
       ] },
-    { id: 'morralito', num: '3', color: '#ffac52', nombre: 'Morralito',
+    { id: 'morralito', stack: ['Claude','Cloudflare Workers','WhatsApp','Buffer','Telegram'], num: '3', color: '#ffac52', nombre: 'Morralito',
       lema: L('Tienda por encargo, operada con agentes', 'Made-to-order shop run with agents'),
       texto: L('Comercio electrónico sin inventario: el cliente elige, se confirman existencias y el producto se pide al proveedor. Cada compra la apruebo yo.', 'E-commerce without inventory: the customer picks, stock is confirmed and the product is ordered from the supplier. I approve every purchase.'),
       datos: [[L('Programado', 'Scheduled'), L('Todos los días, 7:30 a. m.', 'Daily, 7:30 a.m.')], [L('Estado', 'Status'), L('En pruebas', 'In testing')]],
@@ -39,7 +39,7 @@
         p('Tomás', L('Existencias', 'Stock'), L('Revisa que el proveedor tenga unidades antes de permitir un cobro.', 'Makes sure the supplier has units before any payment is allowed.'), L('Contando unidades…', 'Counting units…'), L('consulta las existencias del proveedor', 'checks supplier stock'), ['#c48a62', '#3a2416', '#7bd66f', 'corto', 1]),
         p('Paula', L('Pedidos', 'Orders'), L('Prepara la orden de compra y espera mi aprobación. Sin ella no se compra nada.', 'Prepares the purchase order and waits for my approval. Nothing is bought without it.'), L('Espero tu aprobación', 'Waiting for your OK'), L('deja la orden lista para que yo la apruebe', 'leaves the order ready for my approval'), ['#9a6242', '#0f0b0a', '#f4d35e', 'rizos', 0])
       ] },
-    { id: 'mega', num: '2', color: '#a995ff', nombre: 'Mega Uni Store', repo: 'Mega_Uni_Store', enlace: '#mega',
+    { id: 'mega', stack: ['PHP','Laravel','MySQL','Tailwind CSS','Alpine.js'], num: '2', color: '#a995ff', nombre: 'Mega Uni Store', repo: 'Mega_Uni_Store', enlace: '#mega',
       lema: L('Sistema de gestión para una tienda', 'Store management system'),
       texto: L('Cada compra, venta y devolución pasa por un kardex que explica el saldo de cada producto. Aquí cada persona es un módulo del sistema.', 'Every purchase, sale and return goes through a stock ledger that explains each balance. Here each person is a module of the system.'),
       datos: [[L('Pruebas', 'Tests'), L('493 automatizadas', '493 automated')], ['Stack', 'Laravel · MySQL']],
@@ -49,7 +49,7 @@
         p('Felipe', L('Devoluciones', 'Returns'), L('Permite devolver solo una parte de la venta sin descuadrar el inventario.', 'Returns part of a sale without breaking the stock count.'), L('Devolución parcial, ok', 'Partial return, OK'), L('cuadra una devolución parcial', 'reconciles a partial return'), ['#8d5a3c', '#120d0b', '#ff8a5b', 'gorra', 0]),
         p('Gabriela', L('Reportes', 'Reports'), L('Arma los reportes y muestra a cada quien solo lo que su rol permite.', 'Builds reports and shows each person only what their role allows.'), L('Reporte actualizado', 'Report updated'), L('actualiza el reporte', 'updates the report'), ['#c98e68', '#33140f', '#6f98ff', 'mono', 1])
       ] },
-    { id: 'aqua', num: '1', color: '#55eaca', nombre: 'SIGMAP Aqua', repo: 'Sigmap_aqua', enlace: '#aqua',
+    { id: 'aqua', stack: ['ESP32','Django REST','MySQL','Chart.js','Python'], num: '1', color: '#55eaca', nombre: 'SIGMAP Aqua', repo: 'Sigmap_aqua', enlace: '#aqua',
       lema: L('Calidad del agua para piscicultura', 'Water quality for fish farming'),
       texto: L('Un ESP32 mide pH, temperatura y turbidez; la API guarda las lecturas y avisa si algo se sale de rango. Prototipo de banco hecho en equipo en el SENA.', 'An ESP32 measures pH, temperature and turbidity; the API stores readings and warns when something goes out of range. Bench prototype built by a SENA team.'),
       datos: [[L('Mi rol', 'My role'), L('Líder y backend', 'Lead and backend')], ['Stack', 'Django REST · ESP32']],
@@ -59,7 +59,7 @@
         p('Martín', L('Base de datos', 'Database'), L('MySQL guarda el historial de cada estanque.', 'MySQL keeps the history of each pond.'), L('Guardado en MySQL', 'Saved to MySQL'), L('guarda el dato en el historial', 'stores it in history'), ['#9a6242', '#0f0b0a', '#6f98ff', 'corto', 0]),
         p('Sara', L('Panel', 'Dashboard'), L('Dibuja las curvas y avisa si una lectura sale de rango o un sensor deja de reportar.', 'Plots the curves and warns on out-of-range readings or silent sensors.'), L('Todo en rango', 'All in range'), L('revisa el rango y actualiza la curva', 'checks the range and updates the chart'), ['#d69a73', '#161018', '#ef5da8', 'rizos', 0])
       ] },
-    { id: 'direccion', num: L('PB', 'G'), color: '#e8ecf6', nombre: L('Dirección', 'Control room'),
+    { id: 'direccion', stack: ['Claude Code','Telegram',L('Agentes especializados','Specialised agents')], num: L('PB', 'G'), color: '#e8ecf6', nombre: L('Dirección', 'Control room'),
       lema: L('Mi oficina: quién coordina y quién decide', 'My office: who coordinates, who decides'),
       texto: L('La planta baja conecta los pisos. Doy la orden, Claudia reparte el trabajo, otro agente lo revisa y lo importante vuelve a mí.', 'The ground floor connects the others. I give the order, Claudia splits the work, another agent reviews it and anything important comes back to me.'),
       datos: [[L('Programado', 'Scheduled'), L('Todos los días, 7:30 a. m.', 'Daily, 7:30 a.m.')], [L('Regla', 'Rule'), L('Los pagos los apruebo yo', 'I approve payments')]],
@@ -187,7 +187,7 @@
     4: [[2.3, 2.5], [6.1, 2.3], [2.4, 6.1], [6.2, 5.6]],
     5: [[2.3, 2.3], [5.9, 2], [1.9, 5.2], [5.2, 4.9], [5.5, 7.6]]
   };
-  const CAFE = [7.9, 1.7], PIZARRA = [4.4, .9], VENTANA = [.9, 3.8], SOFA = [1.6, 7.9];
+  const CAFE = [7.9, 1.7], PIZARRA = [4.4, .9], VENTANA = [.8, 6.3], SOFA = [1.6, 7.9];
 
   // Rejilla de media baldosa para que nadie atraviese los escritorios
   function ruta(libre, de, a) {
@@ -215,11 +215,12 @@
     const lienzo = sala.querySelector('.ed-plano'), c = lienzo.getContext('2d');
     const ficha = sala.querySelector('.ed-ficha'), bitacora = sala.querySelector('.ed-bitacora ol');
     const chips = [...sala.querySelectorAll('.ed-chip')];
+    const pasos = [...sala.querySelectorAll('.ed-flujo li')];
     const bPausa = sala.querySelector('[data-pausa]'), bVista = sala.querySelector('[data-vista]');
     const sitios = PUESTOS[piso.equipo.length];
     const escritorios = sitios.map(([x, y]) => [x - .85, y - .35, x + .85, y + .45]);
     const libre = (x, y) => !escritorios.some(([a, b, d, e]) => x > a - .1 && x < d + .1 && y > b - .1 && y < e + .1) &&
-      !(x > 7.3 && y < 1.2) && !(x > 7.9 && y > 6.6) && !(x < 1 && y < 1) && !(x < 1.3 && y > 7.2 && y < 8.9) && x > .2 && y > .2;
+      !(x > 7.3 && y < 1.2) && !(x < 1.1 && y > 1.7 && y < 3.7) && !(x > 8.1 && y > 7.4) && !(x < 1 && y < 1) && !(x < 1.3 && y > 7.2 && y < 8.9) && x > .2 && y > .2;
     const gente = piso.equipo.map((q, i) => ({
       q, i, asiento: [sitios[i][0] - .3, sitios[i][1] - .72], visita: [sitios[i][0] + 1.25, sitios[i][1] + .1],
       pos: [sitios[i][0] - .3, sitios[i][1] - .72], camino: [], sentado: true, lado: 1, espalda: false,
@@ -259,6 +260,7 @@
     // El turno: quien tiene el trabajo lo hace, se levanta y se lo lleva al siguiente
     function trabajar(i) {
       turno = i; proximo = Infinity;
+      pasos.forEach((li, k) => { li.classList.toggle('ahora', k === i); li.classList.toggle('hecho', k < i); });
       const a = gente[i];
       const hacer = () => { decir(a, a.q.dice, 2400); anotar(a); proximo = reloj + 2700; };
       if (a.sentado) hacer(); else ir(a, a.asiento, () => { sentar(a); hacer(); });
@@ -322,6 +324,11 @@
         caja(c, -4, -134, 98, 90, 3, '#4a5580'); cielo(c, 0, -130, 90, 82); c.fillStyle = '#4a5580'; c.fillRect(44, -130, 3, 82); c.restore();
       }
       const enPared = (x, z, f) => { const [bx, by] = iso(x, 0, z); c.save(); c.transform(1, TH / TW, 0, 1, bx, by); f(); c.restore(); };
+      enPared(1, 66, () => { // repisa con libros
+        caja(c, 0, 0, 120, 5, 2, '#4a5580');
+        [26, 32, 22, 30, 27].forEach((alto, i) => caja(c, 8 + i * 11, -alto, 9, alto, 2, ['#467aff', '#ffac52', '#2fbf9b', '#c399ff', '#ff6b81'][i]));
+        caja(c, 84, -20, 24, 20, 4, '#f6f7fa'); caja(c, 88, -16, 16, 12, 2, piso.color);
+      });
       enPared(.9, 120, () => {
         c.shadowColor = piso.color; c.shadowBlur = 16; c.fillStyle = piso.color; c.textAlign = 'left'; c.textBaseline = 'middle';
         c.font = `700 ${piso.nombre.length > 11 ? 17 : 22}px DM, Arial, sans-serif`; c.fillText(piso.nombre.toUpperCase(), 0, 0);
@@ -336,6 +343,7 @@
         const f = colombia(), h = (f.getUTCHours() % 12 + f.getUTCMinutes() / 60) / 12 * Math.PI * 2, m = f.getUTCMinutes() / 60 * Math.PI * 2;
         circulo(c, 0, 0, 22, '#4a5580'); circulo(c, 0, 0, 19, '#f6f7fa');
         c.strokeStyle = '#111'; c.lineCap = 'round';
+        for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; circulo(c, Math.sin(a) * 16, -Math.cos(a) * 16, i % 3 ? .8 : 1.5, '#596487'); }
         for (const [a, r, g] of [[h, 10, 3], [m, 15, 2]]) { c.lineWidth = g; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.sin(a) * r, -Math.cos(a) * r); c.stroke(); }
       });
     }
@@ -391,8 +399,8 @@
 
       const cosas = [];
       cosas.push([8.4, () => { prisma(c, 7.6, .25, .9, .7, 0, 46, '#4a5580'); prisma(c, 7.7, .3, .7, .5, 46, 30, '#20263a'); const [sx, sy] = iso(8.05, .8, 70); circulo(c, sx, sy, 3, Math.floor(reloj / 600) % 2 ? '#7bd66f' : '#2c5a2a'); for (let i = 0; i < 3; i++) circulo(c, sx - 8 + Math.sin(reloj / 300 + i) * 3, sy - 20 - ((reloj / 40 + i * 12) % 30), 2.4, '#ffffff30'); }]);
-      cosas.push([15.6, () => { prisma(c, 8.1, 6.8, .75, 1.7, 0, 110, '#2e3654'); for (let i = 0; i < 7; i++) { const [sx, sy] = iso(8.1, 7.1 + (i % 3) * .5, 20 + i * 12); circulo(c, sx - 1, sy, 2.4, (Math.floor(reloj / 260) + i) % 3 ? piso.color : '#2b3350'); } }]);
-      cosas.push([1, () => planta(.25, .3)], [9.2, () => planta(.2, 8.35)], [10.2, () => planta(8.35, 2.6)]);
+      cosas.push([3.2, () => { prisma(c, .2, 1.95, .65, 1.45, 0, 104, '#2e3654'); for (let i = 0; i < 7; i++) { const [sx, sy] = iso(.87, 2.3 + (i % 3) * .4, 16 + i * 12); circulo(c, sx - 1, sy, 2.4, (Math.floor(reloj / 260) + i) % 3 ? piso.color : '#2b3350'); } }]);
+      cosas.push([1, () => planta(.25, .3)], [9.2, () => planta(.2, 8.35)], [10.2, () => planta(8.35, 7.8)]);
       cosas.push([9, () => { prisma(c, .3, 7.3, .8, 1.3, 0, 20, tono(piso.color, .6)); prisma(c, .3, 7.3, .25, 1.3, 20, 24, tono(piso.color, .6)); }]);
       gente.forEach(a => {
         const [sx, sy] = sitios[a.i];
@@ -405,6 +413,8 @@
       });
       cosas.push([perro.pos[0] + perro.pos[1], perrito]);
       cosas.sort((u, v) => u[0] - v[0]).forEach(u => u[1]());
+      const luz = c.createRadialGradient(AN / 2, 330, 180, AN / 2, 360, 560);
+      luz.addColorStop(0, '#0000'); luz.addColorStop(1, '#0009'); c.fillStyle = luz; c.fillRect(...vista);
 
       // Nombres y diálogos siempre encima; el texto no baja de un tamaño legible
       const tam = Math.max(13, 10.5 / escala);
@@ -432,6 +442,7 @@
       }
     });
     chips.forEach((b, i) => b.addEventListener('click', () => elegirPersona(i)));
+    pasos.forEach((li, i) => li.firstElementChild.addEventListener('click', () => elegirPersona(i)));
     bPausa.hidden = quieto;
     bPausa.addEventListener('click', () => { pausado = !pausado; bPausa.textContent = pausado ? L('Seguir', 'Play') : L('Pausar', 'Pause'); });
     bVista.addEventListener('click', () => { seguir = !seguir; bVista.textContent = seguir ? L('Ver toda', 'See all') : L('Acercar', 'Zoom in'); pintar(); });
@@ -463,8 +474,12 @@
     <div class="ed-cab">
       <div><h3>${L('El edificio', 'The building')}<em>.</em></h3>
       <p>${L('Cada piso es un proyecto y una oficina. Entra, conoce al equipo por su nombre y mira cómo se pasan el trabajo.', 'Each floor is a project and an office. Step in, meet the team by name and watch them hand work along.')}</p></div>
-      <div class="ed-reloj mono">Colombia <b data-reloj>--:--</b></div>
+      <div class="ed-mandos">
+        <div class="ed-reloj mono">Colombia <b data-reloj>--:--</b></div>
+        <button type="button" class="ed-tour" data-tour aria-pressed="false">▶ ${L('Recorrido guiado', 'Guided tour')}</button>
+      </div>
     </div>
+    <dl class="ed-cifras">${[[PISOS.length, L('pisos', 'floors')], [PISOS.reduce((n, x) => n + x.equipo.length, 0), L('en el equipo', 'on the team')], [4, L('proyectos', 'projects')]].map(([n, t]) => `<div><dt>${t}</dt><dd>${n}</dd></div>`).join('')}</dl>
     <div class="ed-torre">
       <div class="ed-azotea" aria-hidden="true"><div class="ed-letrero">${L('PROYECTOS', 'PROJECTS')}</div><span class="ed-antena"><i></i></span></div>
       <div class="ed-cuerpo">
@@ -490,11 +505,13 @@
                 <canvas class="ed-plano" role="img" aria-label="${esc(L('Oficina de ', 'Office of ') + piso.nombre + ': ' + piso.equipo.map(q => q.nombre + ', ' + q.rol).join('; '))}"></canvas>
                 <p class="ed-pista mono">${L('Toca a una persona para conocerla · toca la cafetera', 'Tap a person to meet them · tap the coffee machine')}</p>
               </div>
+              <ol class="ed-flujo" aria-label="${L('Flujo de trabajo', 'Workflow')}">${piso.equipo.map((q, i) => `<li style="--c:${q.look[2]}"><button type="button" data-paso="${i}"><i>${i + 1}</i>${q.rol}</button></li>`).join('')}</ol>
               <div class="ed-equipo">${piso.equipo.map(q => `<button type="button" class="ed-chip" aria-pressed="false" style="--c:${q.look[2]}"><canvas data-w="44" data-h="48" aria-hidden="true"></canvas><span><b>${q.nombre}</b><small>${q.rol}</small></span></button>`).join('')}</div>
               <div class="ed-pie">
                 <div class="ed-ficha" aria-live="polite"><canvas data-w="84" data-h="104" aria-hidden="true"></canvas><div><h4></h4><p></p><q></q></div></div>
                 <div class="ed-bitacora"><h4 class="mono">${L('Bitácora de ejemplo', 'Sample log')}</h4><ol></ol></div>
               </div>
+              <ul class="ed-stack mono" aria-label="${L('Hecho con', 'Built with')}">${piso.stack.map(x => `<li>${x}</li>`).join('')}</ul>
               ${piso.enlace ? `<a class="ed-enlace" href="${piso.enlace}">${L('Ver el detalle del proyecto', 'See the project in detail')} ↓</a>` : ''}
             </div>
           </div></div>
@@ -560,12 +577,35 @@
       }, quieto ? 0 : 720);
     }, quieto ? 0 : 420);
   }
+  // Recorrido: el ascensor visita cada piso, de arriba abajo
+  const bTour = raiz.querySelector('[data-tour]');
+  let tour = 0;
+  function parar() {
+    clearTimeout(tour); tour = 0;
+    bTour.setAttribute('aria-pressed', 'false');
+    bTour.textContent = '▶ ' + L('Recorrido guiado', 'Guided tour');
+  }
+  function visitar(i) {
+    if (i >= PISOS.length) { parar(); return; }
+    if (i !== actual) entrar(i);
+    tour = setTimeout(() => visitar(i + 1), 11000);
+  }
+  bTour.addEventListener('click', () => {
+    if (tour) { parar(); return; }
+    bTour.setAttribute('aria-pressed', 'true');
+    bTour.textContent = '■ ' + L('Detener recorrido', 'Stop tour');
+    visitar(0);
+  });
+  // Si la persona toca el edificio, el recorrido le cede el control
+  cuerpo.addEventListener('pointerdown', parar);
+  cuerpo.addEventListener('keydown', parar);
   pisos.forEach((el, i) => el.querySelector('.ed-fachada').addEventListener('click', () => entrar(i)));
   new ResizeObserver(moverCabina).observe(cuerpo);
 
   // ---------- Reloj de Colombia ----------
   function reloj() {
     const c = colombia(), h = c.getUTCHours(), m = String(c.getUTCMinutes()).padStart(2, '0');
+    raiz.dataset.cielo = h >= 18 || h < 6 ? 'noche' : h >= 16 ? 'tarde' : 'dia';
     raiz.querySelector('[data-reloj]').textContent = `${h % 12 || 12}:${m} ${h < 12 ? 'a. m.' : 'p. m.'}`;
     pisos.forEach((el, i) => {
       const hueco = el.querySelector('[data-proxima]');

@@ -88,19 +88,29 @@
     if (!o.sentado) { c.fillStyle = '#0006'; c.beginPath(); c.ellipse(0, 0, 19, 7, 0, 0, 7); c.fill(); }
     if (o.resalta) { c.strokeStyle = camisa; c.lineWidth = 3; c.beginPath(); c.ellipse(0, 0, 26, 11, 0, 0, 7); c.stroke(); }
     const sube = o.anda ? Math.abs(paso) * 3 : Math.sin(t / 700 + x) * .8;
-    if (!o.sentado) for (const k of [-1, 1]) {
-      c.save(); c.translate(k * 7, -30); c.rotate(k * paso * .5);
-      caja(c, -5.5, 0, 11, 28, 5, '#2b3350'); caja(c, -6, 24, 15, 7, 3.5, '#0c0f18'); c.restore();
+    if (!o.sentado) for (const k of [-1, 1]) { // muslo, rodilla que se dobla y zapato
+      const giro = k * paso * .5, rodilla = o.anda ? Math.max(0, -k * Math.cos(t / 95)) * .9 : 0;
+      c.save(); c.translate(k * 7, -30); c.rotate(giro);
+      caja(c, -5.5, -1, 11, 17, 5, '#2b3350');
+      c.translate(0, 14); c.rotate(rodilla);
+      caja(c, -4.8, -2, 9.6, 16, 4.5, '#252c47'); caja(c, -6, 11, 15, 7, 3.5, '#0c0f18'); c.restore();
     }
     c.translate(0, -sube);
-    const brazo = (k, ang) => {
+    const brazo = (k, ang) => { // hombro y codo
       c.save(); c.translate(k * 15, -56); c.rotate(ang);
-      caja(c, -5, -2, 10, 25, 5, tono(camisa, .82)); circulo(c, 0, 25, 5, piel); c.restore();
+      caja(c, -5, -2, 10, 15, 5, tono(camisa, .82));
+      c.translate(0, 11); c.rotate(o.teclea ? -k * (.55 + Math.sin(t / 55 + k) * .12) : o.anda ? -.25 : -k * .06);
+      caja(c, -4.2, -1, 8.4, 13, 4, tono(camisa, .72)); circulo(c, 0, 13, 5, piel); c.restore();
     };
     if (o.saluda) brazo(1, -2.5 + Math.sin(t / 110) * .35); else brazo(1, o.carpeta ? -1.1 : o.teclea ? -.5 + Math.sin(t / 60) * .18 : -.12 - paso * .5);
     brazo(-1, o.teclea ? .5 - Math.sin(t / 60 + 2) * .18 : .12 + paso * .5);
     caja(c, -16, -62, 32, 36, 12, camisa);
+    caja(c, 6, -58, 8, 28, 5, '#0000001f');
     if (!o.espalda) poli(c, [[-6, -62], [6, -62], [0, -53]], tono(camisa, .7));
+    caja(c, -4.5, -67, 9, 8, 3, tono(piel, .85));
+    c.save(); c.translate(0, -62); // la cabeza se ladea y mira a los lados
+    c.rotate(o.anda ? paso * .03 : Math.sin(t / 1300 + x) * .05);
+    c.translate(o.anda || o.teclea ? 0 : Math.sin(t / 2100 + y) * 1.5, 62);
     if (peinado === 'largo') caja(c, -18, -92, 36, 40, 15, pelo);
     circulo(c, 0, -78, 16.5, piel);
     if (o.espalda) circulo(c, 0, -80, 17, pelo);
@@ -115,6 +125,7 @@
     if (peinado === 'mono') circulo(c, 0, -100, 8.5, pelo);
     if (peinado === 'rizos') for (let i = 0; i < 7; i++) { const a = Math.PI * (1 + i / 6); circulo(c, Math.cos(a) * 15, -80 + Math.sin(a) * 15, 7.5, pelo); }
     if (peinado === 'gorra') { c.beginPath(); c.arc(0, -82, 17.5, Math.PI, 0); c.fillStyle = camisa; c.fill(); caja(c, 2, -85, 24, 5, 2.5, tono(camisa, .75)); }
+    c.restore();
     if (o.carpeta) { c.save(); c.translate(24, -42); c.rotate(-.15); caja(c, -9, -8, 22, 17, 3, '#f6f7fa'); caja(c, -9, -12, 10, 6, 2, '#f6f7fa'); caja(c, -5, -3, 14, 2.4, 1, camisa); caja(c, -5, 2, 10, 2.4, 1, '#9aa3bb'); c.restore(); }
     c.restore();
   }
@@ -228,7 +239,7 @@
     }));
     const perro = { pos: [4.5, 4], camino: [], lado: 1, ocio: 1000 };
     let turno = 0, elegido = 0, reloj = 0, proximo = Infinity, pausado = false, seguir = true, camara = [AN / 2, AL / 2];
-    let vista = [0, 0, AN, AL], escala = 1, citas = [];
+    let vista = [0, 0, AN, AL], escala = 1, citas = [], encendido = 9999;
 
     // Temporizadores atados al reloj de la oficina, para que «Pausar» detenga todo
     const luego = (ms, f) => citas.push([reloj + ms, f]);
@@ -277,11 +288,24 @@
     }
     function paseo(a) {
       const [destino, frase] = [[CAFE, L('Un tintico y sigo', 'Coffee break')], [PIZARRA, L('Muevo una tarea', 'Moving a task')], [VENTANA, L('Qué buena vista', 'Nice view')], [SOFA, L('Un respiro', 'Quick rest')]][Math.random() * 4 | 0];
+      // A veces, en vez de pasear, va a conversar con un compañero
+      const otro = gente[(a.i + 2) % gente.length];
+      if (Math.random() < .35 && otro.sentado && otro.i !== turno) {
+        ir(a, otro.visita, () => {
+          a.lado = -1; a.espalda = false; decir(a, L('¿Cómo vas?', 'How’s it going?'), 1400);
+          luego(1500, () => { if (otro.sentado) { otro.saluda = reloj + 900; decir(otro, L('¡Todo bien!', 'All good!'), 1200); } });
+          luego(3000, () => { if (turno !== a.i) volver(a); });
+        });
+        return;
+      }
       ir(a, destino, () => { a.espalda = destino === PIZARRA; decir(a, frase, 1500); luego(1700, () => { if (turno !== a.i) volver(a); }); });
     }
 
     function andar(a, dt, vel) {
-      let queda = vel * dt / 1000;
+      a.marcha = a.camino.length ? Math.min(1, (a.marcha || .25) + dt / 450) : 0;
+      const fin = a.camino[a.camino.length - 1];
+      const frena = fin ? Math.max(.35, Math.min(1, Math.hypot(fin[0] - a.pos[0], fin[1] - a.pos[1]) * 1.6)) : 1;
+      let queda = vel * a.marcha * frena * dt / 1000;
       while (queda > 0 && a.camino.length) {
         const d = a.camino[0], dx = d[0] - a.pos[0], dy = d[1] - a.pos[1], dist = Math.hypot(dx, dy);
         if (dist > .001) { if (Math.abs(dx - dy) > .02) a.lado = dx - dy > 0 ? 1 : -1; a.espalda = dx + dy < -.02; }
@@ -416,6 +440,12 @@
       const luz = c.createRadialGradient(AN / 2, 330, 180, AN / 2, 360, 560);
       luz.addColorStop(0, '#0000'); luz.addColorStop(1, '#0009'); c.fillStyle = luz; c.fillRect(...vista);
 
+      // Al entrar, las luces parpadean como tubos que arrancan
+      if (encendido < 1500) {
+        const k = encendido / 1500, parpadeo = k < .55 && Math.floor(encendido / 110) % 3 === 0 ? .25 : 0;
+        c.fillStyle = `rgba(3,4,9,${Math.max(0, .92 * (1 - k * k) - parpadeo)})`; c.fillRect(...vista);
+      }
+
       // Nombres y diálogos siempre encima; el texto no baja de un tamaño legible
       const tam = Math.max(13, 10.5 / escala);
       gente.forEach(a => {
@@ -452,11 +482,12 @@
     return {
       lienzo,
       abrir() {
+        encendido = quieto ? 9999 : 0;
         mostrar(elegido);
         if (!abierta) { abierta = true; trabajar(0); }
         pintar();
       },
-      cuadro(dt) { if (!pausado) avanzar(dt); pintar(); }
+      cuadro(dt) { encendido += dt; if (!pausado) avanzar(dt); pintar(); }
     };
   }
 
@@ -467,6 +498,47 @@
     const c = lienzo.getContext('2d'), s = w / 52;
     c.setTransform(d, 0, 0, d, 0, 0);
     persona(c, w / 2, h / 2 + 76 * s, s, q.look, { t: 500, saluda, sentado: true });
+  }
+
+  // ---------- La calle frente al edificio ----------
+  function Calle(lienzo) {
+    const c = lienzo.getContext('2d');
+    const vecinos = [['#c98e68', '#2a1a14', '#ef5da8', 'largo', 0], ['#8d5a3c', '#140e0c', '#2fbf9b', 'gorra', 0], ['#e3b08c', '#5a2e17', '#6f98ff', 'corto', 1]];
+    function carro(x, y, color, dir) {
+      c.save(); c.translate(x, y); c.scale(dir, 1);
+      if (hora() >= 18 || hora() < 6) poli(c, [[34, -14], [110, -24], [110, 2], [34, -8]], '#ffe9a522');
+      caja(c, -36, -22, 72, 16, 7, color); caja(c, -20, -34, 38, 16, 8, color); caja(c, -15, -30, 13, 9, 3, '#bfe0ff'); caja(c, 1, -30, 13, 9, 3, '#bfe0ff');
+      for (const k of [-21, 21]) { circulo(c, k, -5, 8, '#05060a'); circulo(c, k, -5, 3, '#8b93a7'); }
+      circulo(c, 34, -13, 2.6, '#ffe9a5'); circulo(c, -34, -13, 2.4, '#ff5a6a'); c.restore();
+    }
+    function arbol(x, y, t) {
+      caja(c, x - 3, y - 26, 6, 26, 2, '#6b4a36');
+      for (const [dx, dy, rr] of [[0, -44, 16], [-12, -33, 12], [12, -34, 12]]) circulo(c, x + dx + Math.sin(t / 900 + x + dy) * 1.3, y + dy, rr, dx < 0 ? '#1f7a56' : '#279468');
+    }
+    function farol(x, y) {
+      caja(c, x - 1.5, y - 62, 3, 62, 1, '#4a5580'); caja(c, x - 7, y - 66, 14, 7, 3, '#4a5580');
+      if (hora() >= 18 || hora() < 6) { const g = c.createRadialGradient(x, y - 58, 0, x, y - 58, 40); g.addColorStop(0, '#ffe9a555'); g.addColorStop(1, '#ffe9a500'); c.fillStyle = g; c.fillRect(x - 40, y - 98, 80, 80); circulo(c, x, y - 59, 3, '#fff3c4'); }
+    }
+    return {
+      lienzo,
+      dibujar(t) {
+        const d = Math.min(devicePixelRatio || 1, 2), w = lienzo.clientWidth, h = lienzo.clientHeight;
+        if (!w) return;
+        if (lienzo.width !== Math.round(w * d) || lienzo.height !== Math.round(h * d)) { lienzo.width = Math.round(w * d); lienzo.height = Math.round(h * d); }
+        c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h); c.translate(0, 30);
+        c.fillStyle = '#2a3148'; c.fillRect(0, 34, w, 14);
+        c.fillStyle = '#10131d'; c.fillRect(0, 48, w, h - 78);
+        c.fillStyle = '#ffd87a88'; for (let x = 0; x < w; x += 46) c.fillRect(x, 74, 22, 3);
+        for (const x of [w * .06, w * .3, w * .72, w * .94]) farol(x, 44);
+        for (const x of [w * .15, w * .84]) arbol(x, 44, t);
+        vecinos.forEach((v, i) => {
+          const dir = i % 2 ? -1 : 1, x = (((t * (.018 + i * .006) + i * w * .37) % (w + 60)) + w + 60) % (w + 60) - 30;
+          persona(c, dir > 0 ? x : w - x, 45, .44, v, { t: t + i * 700, anda: true, lado: dir });
+        });
+        carro((t * .09) % (w + 260) - 130, 68, '#467aff', 1);
+        carro(w + 130 - (t * .065 + w * .6) % (w + 260), 90, '#ffac52', -1);
+      }
+    };
   }
 
   // ---------- Edificio ----------
@@ -481,7 +553,8 @@
     </div>
     <dl class="ed-cifras">${[[PISOS.length, L('pisos', 'floors')], [PISOS.reduce((n, x) => n + x.equipo.length, 0), L('en el equipo', 'on the team')], [4, L('proyectos', 'projects')]].map(([n, t]) => `<div><dt>${t}</dt><dd>${n}</dd></div>`).join('')}</dl>
     <div class="ed-torre">
-      <div class="ed-azotea" aria-hidden="true"><div class="ed-letrero">${L('PROYECTOS', 'PROJECTS')}</div><span class="ed-antena"><i></i></span></div>
+      <div class="ed-ciudad" aria-hidden="true"></div>
+      <div class="ed-azotea" aria-hidden="true"><span class="ed-tanque"></span><span class="ed-baranda"></span><span class="ed-helice"></span><div class="ed-letrero">${L('PROYECTOS', 'PROJECTS')}</div><span class="ed-antena"><i></i></span></div>
       <div class="ed-cuerpo">
         <div class="ed-hueco" aria-hidden="true"><div class="ed-cabina">4</div></div>
         ${PISOS.map(piso => `
@@ -518,7 +591,8 @@
           <div class="ed-losa" aria-hidden="true"></div>
         </div>`).join('')}
       </div>
-      <div class="ed-base" aria-hidden="true"></div><div class="ed-suelo" aria-hidden="true"></div>
+      <div class="ed-base" aria-hidden="true"><span class="ed-toldo">${L('ENTRADA', 'ENTRANCE')}</span><span class="ed-puertas"><i></i><i></i></span></div>
+      <canvas class="ed-calle" aria-hidden="true"></canvas>
     </div>
     <p class="ed-nota">${L('Las personas de estas oficinas son agentes de IA y módulos de mis sistemas, dibujados como equipo. Lo que hacen en pantalla es un ejemplo; el reloj y los horarios sí son reales.',
                           'The people in these offices are AI agents and modules of my systems, drawn as a team. What they do on screen is an example; the clock and schedules are real.')}</p>`;
@@ -528,13 +602,16 @@
   const fachadas = pisos.map((el, i) => Fachada(PISOS[i], el.querySelector('.ed-vitrina')));
   const oficinas = pisos.map((el, i) => Oficina(PISOS[i], el.querySelector('.ed-sala')));
   pisos.forEach((el, i) => el.querySelectorAll('.ed-chip canvas').forEach((l, k) => retrato(l, PISOS[i].equipo[k])));
+  const calle = Calle(raiz.querySelector('.ed-calle'));
+  fachadas.push(calle);
   const cabina = raiz.querySelector('.ed-cabina');
   const cuerpo = raiz.querySelector('.ed-cuerpo');
   let actual = -1, ultimo = 0, espera = 0;
 
   const visibles = new Set();
   const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? visibles.add(e.target) : visibles.delete(e.target)));
-  fachadas.forEach(f => io.observe(f.lienzo)); oficinas.forEach(o => io.observe(o.lienzo));
+  fachadas.forEach(f => io.observe(f.lienzo));
+  if (quieto) new ResizeObserver(() => calle.dibujar(0)).observe(calle.lienzo); oficinas.forEach(o => io.observe(o.lienzo));
   let antes = performance.now(), tFachada = 0;
   function bucle(ahora) {
     const dt = Math.max(0, Math.min(ahora - antes, 60)); antes = ahora;
@@ -601,6 +678,29 @@
   cuerpo.addEventListener('keydown', parar);
   pisos.forEach((el, i) => el.querySelector('.ed-fachada').addEventListener('click', () => entrar(i)));
   new ResizeObserver(moverCabina).observe(cuerpo);
+
+  // ---------- Entrada y ascensor que acompaña el desplazamiento ----------
+  const torre = raiz.querySelector('.ed-torre');
+  if (!quieto) {
+    torre.classList.add('por-construir');
+    [...pisos].reverse().forEach((el, i) => el.style.setProperty('--orden', i));
+    new IntersectionObserver((es, obs) => {
+      if (!es[0].isIntersecting) return;
+      obs.disconnect(); torre.classList.add('construido');
+      setTimeout(() => torre.classList.remove('por-construir', 'construido'), 2600);
+    }, { rootMargin: '0px 0px -18% 0px' }).observe(torre); // toda la torre: así también arranca si se salta a la mitad
+    let pendiente = false;
+    addEventListener('scroll', () => {
+      if (pendiente || actual >= 0) return;
+      pendiente = true;
+      requestAnimationFrame(() => {
+        pendiente = false;
+        const medio = innerHeight * .5;
+        const i = pisos.findIndex(el => { const b = el.getBoundingClientRect(); return b.top <= medio && b.bottom > medio; });
+        if (i >= 0 && i !== ultimo && actual < 0) { ultimo = i; moverCabina(); }
+      });
+    }, { passive: true });
+  }
 
   // ---------- Reloj de Colombia ----------
   function reloj() {

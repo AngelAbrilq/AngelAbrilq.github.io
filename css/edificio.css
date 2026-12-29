@@ -107,6 +107,48 @@
 .ed-stack{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:14px 0 0;padding:0}
 .ed-stack li{border:1px solid color-mix(in srgb,var(--piso) 40%,transparent);border-radius:100px;padding:5px 12px;color:var(--dim);font-size:11px}
 
+/* El edificio por fuera */
+.ed-torre{isolation:isolate}
+.ed-ciudad{position:absolute;z-index:-1;left:-4%;right:-4%;bottom:104px;height:340px;opacity:.5;pointer-events:none;
+  background:
+   linear-gradient(#141a33,#141a33) 0 100%/7% 62% no-repeat,linear-gradient(#10152a,#10152a) 8% 100%/5% 88% no-repeat,
+   linear-gradient(#141a33,#141a33) 91% 100%/6% 80% no-repeat,linear-gradient(#10152a,#10152a) 100% 100%/8% 55% no-repeat;}
+.ed-azotea{height:128px}
+.ed-azotea .ed-letrero{margin-bottom:12px;border-bottom:1px solid #467aff80;border-radius:10px;position:relative}
+.ed-letrero:before,.ed-letrero:after{content:'';position:absolute;top:100%;width:4px;height:13px;background:#4a5580}
+.ed-letrero:before{left:18%}.ed-letrero:after{right:18%}
+.ed-baranda{position:absolute;left:0;right:0;bottom:0;height:16px;border-top:3px solid #4a5580;background:repeating-linear-gradient(90deg,#4a5580 0 2px,transparent 2px 22px)}
+.ed-tanque{position:absolute;left:19%;bottom:14px;width:46px;height:40px;border-radius:8px 8px 4px 4px;background:linear-gradient(90deg,#4a5580,#2a3148)}
+.ed-tanque:before{content:'';position:absolute;left:6px;right:6px;top:100%;height:14px;border-inline:3px solid #394263}
+.ed-helice{position:absolute;right:23%;bottom:16px;width:34px;height:34px;border-radius:50%;border:2px solid #4a5580;background:conic-gradient(#8b93a7 0 30deg,transparent 0 120deg,#8b93a7 0 150deg,transparent 0 240deg,#8b93a7 0 270deg,transparent 0);animation:ed-gira 2.4s linear infinite}
+/* Muros, columnas y cornisas */
+.ed-cuerpo{padding-right:18px;background:linear-gradient(90deg,#1b2136,#262e4a 50%,#1b2136);border-inline:1px solid #4a5580}
+.ed-cuerpo{padding-left:calc(var(--hueco) + 8px)}
+.ed-hueco{left:6px}
+.ed-cuerpo:after{content:'';position:absolute;right:0;top:0;bottom:0;width:18px;background:repeating-linear-gradient(#0000 0 34px,#0006 34px 36px),linear-gradient(90deg,#394263,#1b2136)}
+.ed-losa{height:14px;margin-inline:-7px;position:relative;z-index:2;border-radius:2px;background:linear-gradient(#59648f 0 3px,#333c5e 3px 9px,#161b2c);border:0;box-shadow:0 8px 14px -6px #000b}
+.ed-piso{border-inline:5px solid #394263}
+.ed-vitrina{border:5px solid #394263;border-radius:8px 8px 3px 3px;box-shadow:inset 0 0 0 1px #0008,0 5px 0 -1px #59648f}
+/* Planta baja: entrada y calle */
+.ed-base{margin:0;height:64px;position:relative;border:1px solid #4a5580;border-bottom:0;border-radius:0;background:repeating-linear-gradient(90deg,#262e4a 0 46px,#20273f 46px 48px)}
+.ed-toldo{position:absolute;left:50%;top:0;transform:translateX(-50%);width:190px;text-align:center;font:700 11px/22px Mono,monospace;letter-spacing:.35em;color:#f6f7fa;background:#3365f5;border-bottom:4px dashed #f6f7fa;border-radius:0 0 12px 12px}
+.ed-puertas{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:110px;height:40px;display:flex;gap:2px;padding:3px 3px 0;background:#59648f;border-radius:6px 6px 0 0}
+.ed-puertas i{flex:1;background:linear-gradient(115deg,#ffe9a5,#c9a85a 45%,#fff3c4 55%,#b8954a);animation:ed-puerta 7s ease-in-out infinite}
+.ed-puertas i:first-child{transform-origin:left}.ed-puertas i:last-child{transform-origin:right}
+.ed-calle{display:block;width:calc(100% + 8%);margin:-58px -4% 0;height:130px;position:relative;z-index:3;pointer-events:none}
+/* Construcción al llegar */
+.por-construir .ed-piso,.por-construir .ed-azotea,.por-construir .ed-hueco,.por-construir .ed-base{opacity:0}
+.por-construir.construido .ed-base{animation:ed-sube .5s var(--ease) forwards}
+.por-construir.construido .ed-piso{animation:ed-cae .7s calc(var(--orden) * .22s + .25s) cubic-bezier(.3,1.35,.5,1) forwards}
+.por-construir.construido .ed-hueco{animation:ed-sube .6s 1.4s forwards}
+.por-construir.construido .ed-azotea{animation:ed-cae .7s 1.55s cubic-bezier(.3,1.35,.5,1) forwards}
+.construido .ed-letrero{animation:ed-neon 1s 2s steps(1) both}
+@keyframes ed-gira{to{transform:rotate(360deg)}}
+@keyframes ed-puerta{0%,40%,100%{transform:scaleX(1)}50%,62%{transform:scaleX(.18)}}
+@keyframes ed-cae{from{opacity:0;transform:translateY(-70px)}to{opacity:1;transform:none}}
+@keyframes ed-sube{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+@keyframes ed-neon{0%,30%,55%{opacity:.25}20%,45%,70%,100%{opacity:1}}
+
 @keyframes ed-parpadeo{to{opacity:.2}}
 @keyframes ed-entra{from{opacity:0;transform:translateX(-10px)}}
 /* Con una oficina abierta, los cursores del portafolio se apartan para no taparla */
@@ -127,4 +169,13 @@ body:has(.ed-piso.abierto) .cursores-globales{opacity:0;pointer-events:none}
 }
 @media(prefers-reduced-motion:reduce){
   .edificio *{animation:none!important;transition:none!important}
+}
+@media(max-width:760px){
+  .ed-cuerpo{padding-right:8px;padding-left:calc(var(--hueco) + 3px)}
+  .ed-cuerpo:after{width:8px}
+  .ed-hueco{left:2px}
+  .ed-piso{border-inline-width:2px}
+  .ed-losa{margin-inline:-3px}
+  .ed-tanque{left:6%}.ed-helice{right:5%}
+  .ed-vitrina{border-width:3px}
 }

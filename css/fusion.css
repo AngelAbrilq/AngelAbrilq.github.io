@@ -206,3 +206,9 @@
 .linea-tiempo li.reached:before{box-shadow:0 0 0 7px #3366ff26}
 .event .mono{font-size:14px;letter-spacing:.1em;color:#2f5bea;background:#3366ff12;border:1px solid #3366ff33;border-radius:30px;padding:7px 14px;width:fit-content;height:fit-content;margin-top:2px}
 @media(max-width:880px){.linea-tiempo li:before{left:-31px;top:27px}.linea-tiempo:before,.linea-tiempo:after{left:7px}}
+
+/* Márgenes más angostos en computador: menos aire a la izquierda que junto a los cursores */
+@media (min-width:900px){
+  :root{--m-izq:clamp(22px,2.1vw,40px);--m-der:clamp(58px,4.6vw,92px);--ancho:min(calc(100% - var(--m-izq) - var(--m-der)),1800px)}
+  html .wrap,html .pie-superior{width:var(--ancho);margin-left:max(var(--m-izq),calc((100% - 1800px)/2));margin-right:auto}
+}

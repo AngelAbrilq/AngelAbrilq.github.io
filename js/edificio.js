@@ -575,30 +575,51 @@
     const PEDIDOS = [ // lo que dicen y el piso al que van
       [L('¿Me hacen una página?', 'Can you build my site?'), 0], [L('¡Quiero ese morral!', 'I want that backpack!'), 1],
       [L('Necesito controlar mi inventario', 'I need stock control'), 2], [L('¿Y el agua de mis estanques?', 'What about my ponds?'), 3],
-      [L('¿Contestan mi WhatsApp?', 'Can you answer my WhatsApp?'), 0], [L('¿Quién dirige todo esto?', 'Who runs all this?'), 4]];
+      [L('¿Contestan mi WhatsApp?', 'Can you answer my WhatsApp?'), 0], [L('¿Quién dirige todo esto?', 'Who runs all this?'), 4],
+      [L('Quiero vender también de noche', 'I want to sell at night too'), 0], [L('¿Hacen envíos a Neiva?', 'Do you ship to Neiva?'), 1],
+      [L('Se me pierde la mercancía…', 'My stock goes missing…'), 2], [L('Tengo peces, ¿me sirve?', 'I farm fish, can this help?'), 3]];
+    const SEGUNDO = [L('¿Cuánto se demora?', 'How long does it take?'), L('¡Ese color me gusta!', 'I love that colour!'),
+      L('¿Y sé qué falta?', 'Will I know what is missing?'), L('¿Me avisa al celular?', 'Does it alert my phone?'), L('¿Aunque yo duerma?', 'Even while I sleep?'), L('Quiero verlo por dentro', 'Show me inside')];
+    const CURIOSOS = [L('¡Mira, trabajan de noche!', 'Look, they work at night!'), L('¿Qué harán adentro?', 'What goes on in there?'),
+      L('Yo quiero algo así', 'I want something like that'), L('¡Cuánto movimiento!', 'So busy!'), L('Entremos a ver', 'Let’s go and see'),
+      L('¿Ese es el del agua?', 'Is that the water one?'), L('Mi negocio lo necesita', 'My business needs this'), L('¡Qué buen edificio!', 'Nice building!')];
     const TRAJES = [['#d9a07a', '#2b1710', '#f4d35e', 'largo', 0], ['#8d5a3c', '#140e0c', '#ff6b81', 'rizos', 0], ['#e8b796', '#8a4a20', '#55eaca', 'corto', 1],
       ['#c48a62', '#1c1c22', '#b57bff', 'mono', 0], ['#e3b08c', '#4b2f1d', '#ff9f43', 'gorra', 0]];
     const CADA = 11000;
     let numero = -1, avisado = -1;
     // Un cliente recorre: llegar (0-3,4 s), mirar y preguntar (3,4-7,4 s), entrar (7,4-9,6 s)
     function cliente(t, w, turno, desfase) {
-      const vuelta = t + desfase, n = Math.floor(vuelta / CADA), k = vuelta % CADA, id = n * 2 + turno;
+      const vuelta = t + desfase, n = Math.floor(vuelta / CADA), k = vuelta % CADA, id = n * 3 + turno * 2;
       if (k > 9600) return;
-      const lado = turno ? -1 : 1, puerta = w / 2, parada = puerta - lado * Math.min(w * .22, 190), borde = turno ? w + 30 : -30;
+      const lado = turno % 2 ? -1 : 1, puerta = w / 2, parada = puerta - lado * Math.min(w * (turno > 1 ? .37 : .2), turno > 1 ? 390 : 170), borde = turno % 2 ? w + 30 : -30;
       let x, anda = true, escala = .62, alfa = 1;
       if (k < 3400) x = borde + (parada - borde) * (k / 3400);
       else if (k < 7400) { x = parada; anda = false; }
       else { const p = (k - 7400) / 2200; x = parada + (puerta - parada) * p; if (p > .8) { alfa = (1 - p) * 5; escala = .62 - (p - .8) * .5; } }
       const [dice, piso] = PEDIDOS[id % PEDIDOS.length];
       c.globalAlpha = Math.max(0, alfa);
-      persona(c, x, 46, escala, TRAJES[id % TRAJES.length], { t: t + turno * 900, anda, lado, saluda: !anda && k > 5600 });
-      etiqueta(c, x, -30 + (1 - escala / .62) * 30, turno ? L('Próximo cliente', 'Next client') : L('Tú', 'You'), turno ? '#ffac52' : '#467aff', 10);
-      if (!anda && k > 3700) globo(c, x, -40, dice, w < 500 ? 10 : 12, [0, -70, w, 0]);
+      persona(c, x, 50, escala, TRAJES[id % TRAJES.length], { t: t + turno * 900, anda, lado, saluda: !anda && k > 5600 });
+      etiqueta(c, x, -26 + (1 - escala / .62) * 30, [L('Tú', 'You'), L('Próximo cliente', 'Next client'), L('Cliente', 'Client')][turno], ['#467aff', '#ffac52', '#55eaca'][turno], 10);
+      if (!anda && k > 3600) globo(c, x, turno > 1 ? -62 : -38, k < 5600 ? dice : SEGUNDO[id % SEGUNDO.length], w < 500 ? 10 : 12, [0, -90, w, 0]);
       c.globalAlpha = 1;
       if (k > 9200 && avisado !== id) { avisado = id; alEntrar(piso, turno); }
     }
     const c = lienzo.getContext('2d');
-    const vecinos = [['#c98e68', '#2a1a14', '#ef5da8', 'largo', 0], ['#8d5a3c', '#140e0c', '#2fbf9b', 'gorra', 0], ['#e3b08c', '#5a2e17', '#6f98ff', 'corto', 1]];
+    // [piel, pelo, camisa, peinado, gafas] de la gente que pasa
+    const vecinos = [['#c98e68', '#2a1a14', '#ef5da8', 'largo', 0], ['#8d5a3c', '#140e0c', '#2fbf9b', 'gorra', 0], ['#e3b08c', '#5a2e17', '#6f98ff', 'corto', 1],
+      ['#b97a55', '#1c1c22', '#ffd15c', 'rizos', 0], ['#f0c4a0', '#6b3a1c', '#b57bff', 'mono', 1], ['#9a6443', '#140e0c', '#ff7a59', 'corto', 0],
+      ['#d9a07a', '#2b1710', '#63e6ff', 'largo', 1], ['#c48a62', '#3a2416', '#e8ecf6', 'gorra', 0], ['#e8b796', '#1c1c22', '#8fd16a', 'mono', 0], ['#8d5a3c', '#2a1a14', '#ff5a8a', 'rizos', 1]];
+    function gente(t, w) {
+      const n = w < 600 ? 5 : vecinos.length, habla = Math.floor(t / 3200);
+      vecinos.slice(0, n).forEach((v, i) => {
+        const dir = i % 2 ? -1 : 1, avance = (((t * (.014 + (i % 4) * .005) + i * (w + 60) / n) % (w + 60)) + w + 60) % (w + 60) - 30;
+        const x = dir > 0 ? avance : w - avance, y = i % 3 === 0 ? 40 : i % 3 === 1 ? 46 : 52;
+        persona(c, x, y, y === 40 ? .4 : y === 46 ? .45 : .5, v, { t: t + i * 700, anda: true, lado: dir });
+        // de a uno (dos en pantallas anchas) comentan lo que ven
+        const toca = habla % n === i || (w > 1000 && (habla + 5) % n === i);
+        if (toca && t % 3200 < 2500 && x > 60 && x < w - 60 && Math.abs(x - w / 2) > 120) globo(c, x, y - 58, CURIOSOS[(habla + i) % CURIOSOS.length], w < 500 ? 9 : 11, [0, -90, w, 0]);
+      });
+    }
     function carro(x, y, color, dir) {
       c.save(); c.translate(x, y); c.scale(dir, 1);
       if (hora() >= 18 || hora() < 6) poli(c, [[34, -14], [110, -24], [110, 2], [34, -8]], '#ffe9a522');
@@ -620,24 +641,32 @@
         const d = Math.min(devicePixelRatio || 1, 2), w = lienzo.clientWidth, h = lienzo.clientHeight;
         if (!w) return;
         if (lienzo.width !== Math.round(w * d) || lienzo.height !== Math.round(h * d)) { lienzo.width = Math.round(w * d); lienzo.height = Math.round(h * d); }
-        c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h); c.translate(0, 70);
-        c.fillStyle = '#2a3148'; c.fillRect(0, 34, w, 14);
-        c.fillStyle = '#10131d'; c.fillRect(0, 48, w, h - 118);
-        c.fillStyle = '#ffd87a88'; for (let x = 0; x < w; x += 46) c.fillRect(x, 74, 22, 3);
-        for (const x of [w * .06, w * .3, w * .72, w * .94]) farol(x, 44);
-        for (const x of [w * .15, w * .84]) arbol(x, 44, t);
-        vecinos.forEach((v, i) => {
-          const dir = i % 2 ? -1 : 1, x = (((t * (.018 + i * .006) + i * w * .37) % (w + 60)) + w + 60) % (w + 60) - 30;
-          persona(c, dir > 0 ? x : w - x, 45, .42, v, { t: t + i * 700, anda: true, lado: dir });
-        });
-        carro((t * .09) % (w + 260) - 130, 68, '#467aff', 1);
-        carro(w + 130 - (t * .065 + w * .6) % (w + 260), 90, '#ffac52', -1);
-        if (!quieto) { cliente(t, w, 0, 2600); cliente(t, w, 1, 8100); }
+        c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h); c.translate(0, 90);
+        // andén, carretera de tres carriles de lado a lado, cebra frente a la puerta y andén de abajo
+        c.fillStyle = '#2a3148'; c.fillRect(0, 34, w, 22);
+        c.fillStyle = '#59648f'; c.fillRect(0, 56, w, 3);
+        c.fillStyle = '#10131d'; c.fillRect(0, 59, w, 116);
+        c.fillStyle = '#ffd87a88'; for (let x = 0; x < w; x += 46) { c.fillRect(x, 96, 22, 3); c.fillRect(x, 135, 22, 3); }
+        c.fillStyle = '#e8ecf655'; for (let y = 63; y < 172; y += 15) c.fillRect(w / 2 - 46, y, 92, 8);
+        c.fillStyle = '#59648f'; c.fillRect(0, 175, w, 3);
+        c.fillStyle = '#2a3148'; c.fillRect(0, 178, w, h - 268);
+        for (const x of [w * .04, w * .24, w * .39, w * .61, w * .76, w * .96]) farol(x, 46);
+        for (const x of [w * .12, w * .31, w * .69, w * .88]) arbol(x, 46, t);
+        const vuelta = w + 320, pos = (v, k) => (t * v + k * vuelta) % vuelta - 160;
+        gente(t, w);
+        if (!quieto) { cliente(t, w, 0, 2600); cliente(t, w, 1, 8100); if (w >= 600) cliente(t, w, 2, 5400); }
+        carro(pos(.1, 0), 94, '#467aff', 1); carro(pos(.075, .55), 94, '#63e6ff', 1);
+        carro(w - pos(.065, .3), 132, '#ffac52', -1); carro(w - pos(.085, .8), 132, '#ef5da8', -1);
+        carro(pos(.055, .2), 170, '#e8ecf6', 1);
       }
     };
   }
 
   // ---------- Edificio ----------
+  // Edificios vecinos: ventanas que se prenden de noche
+  const vecino = (lado, pisos, columnas, letrero) => `<div class="ed-vecino ${lado}" aria-hidden="true"><span class="ed-vecino-techo"></span>
+    <div class="ed-vecino-ventanas">${Array.from({ length: pisos * columnas }, (_, i) => `<i${(i * 7 + pisos) % 5 < 3 ? ' class="luz"' : ''} style="--r:${(i * 37) % 11}"></i>`).join('')}</div>
+    <b>${letrero}</b><span class="ed-vecino-puerta"></span></div>`;
   raiz.innerHTML = `
     <div class="ed-cab">
       <div><h3>${L('El edificio', 'The building')}<em>.</em></h3>
@@ -655,6 +684,8 @@
         <small>${L('WhatsApp contesta a cualquier hora; las rondas corren solas en su horario.', 'WhatsApp replies at any hour; scheduled rounds run on their own.')}</small></div>
         <button type="button" class="ed-momento mono" data-ciclo><i></i><span></span></button>
       </div>
+    <div class="ed-manzana">
+    ${vecino('izq', 6, 3, L('CAFÉ', 'CAFÉ'))}${vecino('der', 4, 3, L('TIENDA', 'SHOP'))}
     <div class="ed-torre">
       <div class="ed-ciudad" aria-hidden="true"></div>
       <div class="ed-azotea" aria-hidden="true"><span class="ed-tanque"></span><span class="ed-baranda"></span><span class="ed-helice"></span><div class="ed-letrero">${L('PROYECTOS', 'PROJECTS')}</div><span class="ed-antena"><i></i></span></div>
@@ -695,8 +726,10 @@
         </div>`).join('')}
       </div>
       <div class="ed-base" aria-hidden="true"><span class="ed-toldo">${L('ENTRADA', 'ENTRANCE')}</span><span class="ed-puertas"><i></i><i></i></span></div>
-      <canvas class="ed-calle" aria-hidden="true"></canvas>
+      
     </div>
+    </div>
+    <canvas class="ed-calle" aria-hidden="true"></canvas>
     </div>
     <p class="ed-nota">${L('Las personas de estas oficinas son agentes de IA y módulos de mis sistemas, dibujados como equipo. Lo que hacen en pantalla es un ejemplo; el reloj y los horarios sí son reales. El cielo es un día acelerado en un minuto y los clientes de la calle son ilustrativos.',
                           'The people in these offices are AI agents and modules of my systems, drawn as a team. What they do on screen is an example; the clock and schedules are real. The sky is one day sped up into a minute, and the clients in the street are illustrative.')}</p>`;

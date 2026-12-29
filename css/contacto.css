@@ -1,33 +1,57 @@
-.contacto-tarjeta.viva{--caso:#5df4a6;background:linear-gradient(160deg,#0f1c46,#0a1030 55%,#060914);border:1px solid #6f8cff55;box-shadow:0 30px 90px -40px var(--caso);transition:box-shadow .6s}
-.viva:before,.viva:after{content:'';position:absolute;z-index:-1;border-radius:50%;filter:blur(60px);width:75%;aspect-ratio:1;pointer-events:none}
-.viva:before{background:#2f63ff;opacity:.55;top:-28%;right:-22%}
-.viva:after{background:var(--caso);opacity:.28;bottom:-30%;left:-28%;transition:background .6s}
-.viva.en-vista:before{animation:aurora 9s ease-in-out infinite alternate}
-.viva.en-vista:after{animation:aurora 11s ease-in-out infinite alternate-reverse}
-@keyframes aurora{to{transform:translate(-30%,25%) scale(1.3)}}
-.viva .contact-art{height:56px}
+/* Una sola familia de color: el azul de la marca, del profundo al claro, y blanco */
+@property --giro-borde{syntax:'<angle>';inherits:false;initial-value:0deg}
+.contacto-tarjeta.viva{background:linear-gradient(165deg,#0e1a3f,#0a1129 50%,#070a16);border:2px solid transparent;box-shadow:0 34px 90px -45px #467aff}
+.viva>.contact-art{height:56px}
 .viva .contact-art:before{display:none}
-.viva h3{background:linear-gradient(100deg,#fff 35%,var(--caso) 50%,#fff 65%) 100% 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:4px}
-.viva h3 em{color:var(--caso)}
+.viva:before{content:'';position:absolute;inset:-2px;z-index:0;border-radius:inherit;padding:2px;pointer-events:none;background:conic-gradient(from var(--giro-borde),#467aff22,#467aff,#b9d2ff,#467aff,#467aff22 45%,#467aff22);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.viva.en-vista:before{animation:vuelta 6s linear infinite}
+@keyframes vuelta{to{--giro-borde:360deg}}
+.viva:after{content:'';position:absolute;z-index:-1;width:90%;aspect-ratio:1;border-radius:50%;right:-35%;top:-30%;background:radial-gradient(closest-side,#467aff77,#467aff00);pointer-events:none}
+.viva.en-vista:after{animation:aurora 10s ease-in-out infinite alternate}
+@keyframes aurora{to{transform:translate(-55%,70%) scale(1.25)}}
+.viva h3{background:linear-gradient(100deg,#fff 38%,#87b3ff 50%,#fff 62%) 100% 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:4px}
+.viva h3 em{color:#467aff}
 .viva.en-vista h3{animation:brillo 4.5s linear infinite}
 @keyframes brillo{to{background-position:-50% 0}}
 .contacto-tarjeta.viva>p{margin:12px 0 0}
 .idea{margin:22px 0}
-.idea-pregunta{font-weight:700;margin-bottom:10px}
-.idea-chips{display:flex;flex-wrap:wrap;gap:8px}
-.idea-chips button{min-height:40px;padding:8px 14px;border-radius:40px;border:1px solid #ffffff38;background:#ffffff0d;color:#eef4ff;font:700 13px DM,Arial,sans-serif;cursor:pointer;transition:background .25s,color .25s,transform .25s}
-.idea-chips button:hover{transform:translateY(-2px);border-color:var(--c)}
-.idea-chips button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#061020}
+.idea-pregunta{font-weight:700;margin-bottom:12px}
+.contacto-tarjeta .idea-pregunta{margin:0 0 12px}
+.idea-chips{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.idea-chips button{position:relative;overflow:hidden;min-height:46px;padding:9px 12px;border-radius:14px;border:1px solid #87b3ff3d;background:#467aff14;color:#dfe8ff;font:700 13px DM,Arial,sans-serif;cursor:pointer;transition:transform .25s,border-color .25s,box-shadow .25s,color .25s}
+.idea-chips button span{position:relative}
+.idea-chips button:before{content:'';position:absolute;inset:0;background:linear-gradient(120deg,#2f63ff,#467aff);transform:scaleX(0);transform-origin:left;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.idea-chips button:hover{transform:translateY(-2px);border-color:#87b3ff}
+.idea-chips button[aria-pressed=true]{color:#fff;border-color:#87b3ff;box-shadow:0 10px 26px -10px #467aff}
+.idea-chips button[aria-pressed=true]:before{transform:scaleX(1)}
+.idea.sola button[aria-pressed=true]:after{content:'';position:absolute;left:0;bottom:0;height:3px;width:100%;background:#cfe0ff;transform-origin:left;animation:cuenta 5.2s linear both}
+@keyframes cuenta{from{transform:scaleX(0)}}
 .idea-pasos{list-style:none;padding:0;margin:18px 0 8px;display:grid;gap:10px;position:relative}
-.idea-pasos:before{content:'';position:absolute;left:31px;top:26px;bottom:26px;width:2px;background:linear-gradient(var(--caso),transparent)}
-.idea-pasos li{display:flex;gap:14px;align-items:center;padding:11px 14px 11px 12px;border-radius:18px;background:#ffffff12;border:1px solid #ffffff1f;backdrop-filter:blur(8px);position:relative;min-height:66px;animation:paso .55s calc(var(--n)*.6s) cubic-bezier(.2,1.3,.4,1) both}
-.idea-pasos i{font-style:normal;flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:#0a1030;box-shadow:0 0 0 2px var(--caso);font-size:19px}
+.idea-pasos:before{content:'';position:absolute;left:31px;top:26px;bottom:26px;width:2px;background:#467aff55}
+.idea-pasos:after{content:'';position:absolute;left:28px;top:26px;width:8px;height:8px;border-radius:50%;background:#cfe0ff;box-shadow:0 0 12px 4px #467aff}
+.viva.en-vista .idea-pasos:after{animation:baja 2.6s ease-in-out infinite}
+@keyframes baja{0%{top:26px;opacity:0}15%,85%{opacity:1}100%{top:calc(100% - 34px);opacity:0}}
+.idea-pasos li{display:flex;gap:14px;align-items:center;padding:11px 14px 11px 12px;border-radius:18px;background:#101a39;border:1px solid #87b3ff26;position:relative;z-index:1;min-height:66px;animation:paso .55s calc(var(--n)*.55s) cubic-bezier(.2,1.3,.4,1) both}
+.viva.en-vista .idea-pasos li{animation:paso .55s calc(var(--n)*.55s) cubic-bezier(.2,1.3,.4,1) both,enciende 2.6s calc(var(--n)*.85s + 1.6s) ease-in-out infinite}
+@keyframes enciende{18%{border-color:#87b3ff;background:#16265a}40%{border-color:#87b3ff26;background:#101a39}}
+.idea-pasos i{font-style:normal;flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#2f63ff,#12245f);box-shadow:0 0 0 2px #87b3ff66;font-size:19px}
 .idea-pasos b{display:block;font-size:15px;line-height:1.3}
-.idea-pasos small{display:block;font-size:13px;color:#b7c3e6;line-height:1.35}
-@keyframes paso{from{opacity:0;transform:translateY(18px) scale(.94)}}
-.idea-nota{font:11px Mono,monospace;letter-spacing:.06em;text-transform:uppercase;color:#8fa0cc}
-.contacto-tarjeta.viva .btn:first-child{background:#5df4a6;color:#062a18}
-.viva.en-vista .btn:first-child{animation:llama 2.4s ease-out infinite}
-@keyframes llama{0%{box-shadow:0 0 0 0 #5df4a699}70%,100%{box-shadow:0 0 0 13px #5df4a600}}
-@media(prefers-reduced-motion:reduce){.viva:before,.viva:after,.viva h3,.viva .btn,.idea-pasos li{animation:none!important}}
+.idea-pasos small{display:block;font-size:13px;color:#a9bbe6;line-height:1.35}
+@keyframes paso{from{opacity:0;transform:translateX(34px) scale(.94)}}
+.idea-nota{font:11px Mono,monospace;letter-spacing:.06em;text-transform:uppercase;color:#8294c4}
+.contacto-tarjeta.viva .btn{position:relative;overflow:hidden;min-height:56px;border-radius:16px;font-weight:700;transition:transform .25s,box-shadow .25s,background-position .5s}
+.contacto-tarjeta.viva .btn:first-child{color:#fff;border-color:#87b3ff;background:linear-gradient(100deg,#2f63ff,#467aff 45%,#1b3fb8) 0 0/220% 100%}
+.contacto-tarjeta.viva .btn+.btn{color:#dfe8ff;border-color:#87b3ff55;background:#467aff14}
+.contacto-tarjeta.viva .btn:after{content:'';position:absolute;top:0;bottom:0;width:60px;left:-90px;transform:skewX(-20deg);background:linear-gradient(90deg,#fff0,#ffffff66,#fff0)}
+.viva.en-vista .btn:first-child:after{animation:destello 3s ease-in-out infinite}
+@keyframes destello{55%,100%{left:120%}}
+.contacto-tarjeta.viva .btn:hover{transform:translateY(-3px);box-shadow:0 16px 34px -14px #467aff;background-position:100% 0}
+.contacto-tarjeta.viva .btn+.btn:hover{background:#467aff33;border-color:#87b3ff}
+.viva .btn .icon:last-child{transition:transform .25s}
+.viva .btn:hover .icon:last-child{transform:translate(4px,-4px)}
+/* Los enlaces de contacto se llenan de azul al pasar */
+.contacto-lista a{position:relative;isolation:isolate}
+.contacto-lista a:before{content:'';position:absolute;inset:0;z-index:-1;border-radius:14px;background:linear-gradient(90deg,#467aff3d,#467aff08);transform:scaleX(0);transform-origin:left;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.contacto-lista a:hover:before,.contacto-lista a:focus-visible:before{transform:scaleX(1)}
 @media(min-width:881px){.contacto:has(.viva){align-items:start}}
+@media(prefers-reduced-motion:reduce){.viva:before,.viva:after,.viva h3,.viva .btn:after,.idea-pasos li,.idea-pasos:after,.idea.sola button:after{animation:none!important}}

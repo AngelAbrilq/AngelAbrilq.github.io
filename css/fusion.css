@@ -209,6 +209,12 @@
 
 /* Márgenes más angostos en computador: menos aire a la izquierda que junto a los cursores */
 @media (min-width:900px){
-  :root{--m-izq:clamp(22px,2.1vw,40px);--m-der:clamp(58px,4.6vw,92px);--ancho:min(calc(100% - var(--m-izq) - var(--m-der)),1800px)}
+  :root{--m-izq:clamp(24px,4.1vw,80px);--m-der:clamp(24px,4.1vw,80px);--ancho:min(calc(100% - var(--m-izq) - var(--m-der)),1800px)}
   html .wrap,html .pie-superior{width:var(--ancho);margin-left:max(var(--m-izq),calc((100% - 1800px)/2));margin-right:auto}
 }
+
+/* Carnet un poco más ancho */
+.portrait.carnet-fig{max-width:480px}
+.carnet{width:372px}
+@media(max-width:880px){.carnet{width:312px}}
+@media(max-width:380px){.carnet{width:282px}}

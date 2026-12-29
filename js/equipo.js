@@ -30,7 +30,7 @@
     piezas.push({ el: items[0], items, tipo: 'etiquetas', estado: 'pendiente' });
   });
   document.querySelectorAll('.description > p:not(.mono), .bio-text > p:not(.kicker), .contacto-tarjeta > p').forEach(el => agregar(el, 'escribir'));
-  document.querySelectorAll('.archive > summary').forEach(el => agregar(el, 'arrastrar'));
+  document.querySelectorAll('.archive > .archive-titulo').forEach(el => agregar(el, 'arrastrar'));
   document.querySelectorAll('.contacto-tarjeta').forEach(el => agregar(el, 'arrastrar'));
   document.querySelectorAll('.contacto-tarjeta:not(.viva) .contacto-tarjeta-botones .btn').forEach(el => agregar(el, 'arrastrar'));
   // Resto de la página: lo que el v2 marcaba para construir, más los títulos de sección
